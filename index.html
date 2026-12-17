@@ -79,8 +79,8 @@ main{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px;border-top:
 /* edit bar */
 #ebar{display:none;background:var(--acc);color:#1b1424;padding:8px 10px calc(8px + var(--safe-b));gap:8px;flex-wrap:wrap;align-items:center}
 .editing #ebar{display:flex}
-#ebar b{margin-right:auto}
-#ebar button{min-height:48px;padding:0 16px;border-radius:12px;background:#fff;font-weight:700}
+#ebar b{margin-right:auto}@media (max-width:1180px){#ebar b{flex-basis:100%}}
+#ebar button{min-height:52px;padding:0 14px;font-size:16px;border-radius:12px;background:#fff;font-weight:700}
 #ebar #done{background:var(--bar);color:#fff}
 
 /* dialogs */
@@ -95,7 +95,7 @@ main{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px;border-top:
 .btn{min-height:48px;padding:0 18px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-weight:700}
 .btn.pri{background:var(--bar);color:#fff;border-color:var(--bar)}
 .btn.bad{background:#fff;color:#b3261e;border-color:#f0b7b2}
-.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}.card>.acts{position:sticky;bottom:-20px;background:var(--bg);margin:20px -20px -20px;padding:12px 20px 16px;border-top:1px solid var(--line)}.more{margin-top:18px;border:2px solid var(--line);border-radius:14px;padding:0 14px}.more[open]{padding-bottom:14px}.more>summary{min-height:52px;display:flex;align-items:center;font-weight:800;font-size:17px;cursor:pointer;list-style:none}.more>summary::-webkit-details-marker{display:none}.more>summary::before{content:"▸";margin-right:10px;transition:transform .15s}.more[open]>summary::before{transform:rotate(90deg)}.plist{display:grid;gap:8px;margin-top:12px}.plist button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--panel);text-align:left;padding:8px 16px;font-weight:700;font-size:17px}.plist button.on{border-color:var(--bar);box-shadow:0 0 0 3px var(--acc)}.plist small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
 .sw{width:48px;height:48px;border-radius:12px;border:3px solid rgba(0,0,0,.15)}
 .sw.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--acc)}
 .prev{display:flex;align-items:center;gap:12px;margin-top:8px}
@@ -107,7 +107,7 @@ main{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px;border-top:
 .emo{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;max-height:150px;overflow:auto;margin-top:8px}
 .emo button{font-size:28px;min-height:48px;border-radius:10px;background:var(--panel)}
 textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:8px;-webkit-user-select:text;user-select:text}
-#toast{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translateX(-50%);background:var(--bar);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast{position:fixed;left:50%;top:calc(6px + var(--safe-t));max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translateX(-50%);background:var(--bar);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #toast.show{opacity:1}
 .nostrip header #strip,.nostrip header #back,.nostrip header #clear,.nostrip header #say{display:none}
 .nostrip header{justify-content:flex-end}
@@ -163,15 +163,14 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <div id="pager"><button id="prev" aria-label="Previous screen">◀ Before</button><span id="pnum"></span><button id="next" aria-label="Next screen">More ▶</button></div>
 </main>
 <div id="ebar">
-  <b>Grown-up mode: tap a button to change it <span id="who"></span></b>
-  <button id="addPhoto">📷 Add a photo button</button>
-  <button id="pgEdit">This page…</button>
-  <button id="addPage">Add page</button>
-  <button id="model">Teacher model</button>
-  <button id="report">Word report</button>
-  <button id="settings">Settings</button>
-  <button id="guide">Grown-up guide</button>
-  <button id="done">Done</button>
+  <b>✏️ Tap any button to change it <span id="who"></span></b>
+  <button id="addPhoto">📷 Add photo</button>
+  <button id="pages">📄 Pages</button>
+  <button id="model">🧑‍🏫 Model</button>
+  <button id="report">📊 Report</button>
+  <button id="settings">⚙️ Settings</button>
+  <button id="guide">❓ Help</button>
+  <button id="done">✅ Done</button>
 </div>
 
 <div id="mbar"><b>Teacher modeling: point and say each word. These taps are not counted in the report.</b><button id="mstop">Stop modeling</button></div>
@@ -198,6 +197,8 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <div class="emo" id="emo"></div>
   <label>Button color</label>
   <div class="row" id="tCols"></div>
+  <details class="more"><summary>More options</summary>
+  <p class="hint">Record your own voice, open a page, hide, move or delete this button.</p>
   <label>Voice for this button</label>
   <div class="row"><button class="btn" id="tRec">Record a voice</button><button class="btn" id="tAudio">Choose a sound file</button><input type="file" id="tAFile" accept="audio/*" hidden>
   <button class="btn" id="tPlay">Play</button><button class="btn" id="tNoRec">Use device voice</button></div>
@@ -206,10 +207,9 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <select id="tLink"></select></div>
   <label><input type="checkbox" id="tStar"> Word of the week (makes this button glow)</label>
   <label><input type="checkbox" id="tOff"> Hide from the child for now (keeps its place)</label>
+  <div class="row" style="margin-top:12px"><button class="btn" id="tLeft">◀ Move earlier</button><button class="btn" id="tRight">Move later ▶</button><button class="btn bad" id="tDel">Delete button</button></div>
+  </details>
   <div class="acts">
-    <button class="btn bad" id="tDel">Delete</button>
-    <button class="btn" id="tLeft">Move earlier</button>
-    <button class="btn" id="tRight">Move later</button>
     <button class="btn" data-close>Cancel</button>
     <button class="btn pri" id="tSave">Save</button>
   </div>
@@ -230,24 +230,31 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn" id="phMore">Save and add another</button><button class="btn pri" id="phSave">Save</button></div>
 </div></div>
 
+<div class="dlg" id="pagesDlg" role="dialog" aria-modal="true" aria-labelledby="pgt"><div class="card">
+  <h2 id="pgt">Pages</h2>
+  <p class="hint">Tap a page to go to it. Then tap any button on it to change it.</p>
+  <div class="plist" id="plist"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="pgEdit">✏️ Rename or change this page</button><button class="btn" id="addPage">＋ Add a page</button></div>
+  <div class="acts"><button class="btn pri" data-close>Close</button></div>
+</div></div>
+
 <div class="dlg" id="pageDlg" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="card">
   <h2 id="pt">Page</h2>
   <label for="pName">Page name</label>
   <input type="text" id="pName" maxlength="24" autocomplete="off">
   <label for="pGrid">Buttons on this page</label>
   <select id="pGrid"></select>
+  <details class="more"><summary>More options</summary>
   <label><input type="checkbox" id="pSched"> Show as a schedule (steps in order, tap to mark done)</label>
   <label><input type="checkbox" id="pTab"> Show as a tab (turn off for pages opened from a button like “I want”)</label>
-  <div class="row" style="margin-top:14px"><button class="btn" id="pLeft">Move tab left</button><button class="btn" id="pRight">Move tab right</button></div>
-  <div class="acts"><button class="btn bad" id="pDel">Delete page</button><button class="btn" data-close>Cancel</button><button class="btn pri" id="pSave">Save</button></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="pLeft">Move tab left</button><button class="btn" id="pRight">Move tab right</button><button class="btn bad" id="pDel">Delete page</button></div>
+  </details>
+  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="pSave">Save</button></div>
 </div></div>
 
 <div class="dlg" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="st"><div class="card">
   <h2 id="st">Settings</h2>
-  <label for="sKid">Whose board is this</label>
-  <div class="row"><select id="sKid" style="flex:1"></select></div>
-  <div class="row" style="margin-top:8px"><button class="btn" id="kName">Rename</button><button class="btn" id="kAdd">Add another child</button><button class="btn bad" id="kDel">Delete</button></div>
-  <div id="kBox" hidden class="row" style="margin-top:8px"><input type="text" id="kText" maxlength="30" autocomplete="off" style="flex:1" aria-label="Child's name"><button class="btn pri" id="kOk">OK</button></div>
+  <p class="hint">The main choices are here. Everything else is under “More”.</p>
   <label>Board colors</label>
   <div class="th" id="thPick"></div>
   <label for="sGrid">Buttons per screen</label>
@@ -255,6 +262,11 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <label>Voice</label>
   <div class="vp" id="vPick"></div>
   <p class="hint">Tap a voice to hear it and choose it. Each child's board keeps its own voice.</p>
+  <label for="sKid">Whose board is this</label>
+  <div class="row"><select id="sKid" style="flex:1"></select></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="kName">Rename</button><button class="btn" id="kAdd">Add another child</button><button class="btn bad" id="kDel">Delete</button></div>
+  <div id="kBox" hidden class="row" style="margin-top:8px"><input type="text" id="kText" maxlength="30" autocomplete="off" style="flex:1" aria-label="Child's name"><button class="btn pri" id="kOk">OK</button></div>
+  <details class="more"><summary>More voice and screen settings</summary>
   <label for="sVoice">Exact voice (optional)</label>
   <select id="sVoice"></select>
   <label for="sRate">Speaking speed</label>
@@ -270,7 +282,8 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <label for="sScan">Scanning, for children who find pointing hard</label>
   <select id="sScan"><option value="0">Off</option><option value="1200">On, fast</option><option value="2000">On, medium</option><option value="3000">On, slow</option></select>
   <p class="hint">Buttons light up one at a time. Tapping anywhere on the screen chooses the lit button.</p>
-  <label>Backup</label>
+  </details>
+  <details class="more"><summary>Save, print and backup</summary>
   <p class="hint">Copy the board to keep it safe, or paste a copy back in. Photos stay linked to this board.</p>
   <div class="row"><button class="btn pri" id="fSave">Save board file (with photos)</button><button class="btn" id="fOpen">Open board file</button><input type="file" id="fIn" accept=".json,application/json" hidden></div>
   <p class="hint">Use a board file to move this board to another tablet, for example from school to home.</p>
@@ -278,6 +291,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <p class="hint">A paper copy is a good backup for when the tablet is charging or broken.</p>
   <div class="row" style="margin-top:8px"><button class="btn" id="bCopy">Copy backup</button><button class="btn" id="bShow">Paste a backup</button><button class="btn bad" id="bReset">Start over</button></div>
   <div id="bBox" hidden><textarea id="bText" aria-label="Backup text"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" id="bLoad">Load this backup</button></div></div>
+  </details>
   <p class="hint" id="sync"></p>
   <p class="hint">Core page words: Universal Core vocabulary, Center for Literacy and Disability Studies, UNC Chapel Hill (CC BY 4.0). Layout and pictures are this app's own.</p>
   <div class="acts"><button class="btn pri" data-close>Close</button></div>
@@ -295,9 +309,11 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 </div></div>
 
 <div class="dlg" id="guideDlg" role="dialog" aria-modal="true" aria-labelledby="gdt"><div class="card">
-  <h2 id="gdt">Grown-up guide</h2>
+  <h2 id="gdt">Help</h2>
+  <label>Quick start: 3 things to know</label>
+  <p class="hint"><b>Change a button:</b> tap it, change the word or picture, press Save.<br><b>Add a person or thing:</b> press 📷 Add photo, take the picture, type the name, press Save.<br><b>Finish:</b> press ✅ Done so the child can't change anything.</p>
   <label>1. Model, model, model</label>
-  <p class="hint">Children learn to talk with pictures the way they learn to talk: by watching us. Tap the buttons yourself while you talk ("Do you <b>want</b> <b>more</b>?"). Use "Teacher model" so your taps don't count in the word report. Don't wait for the child to get it right, and don't require them to tap.</p>
+  <p class="hint">Children learn to talk with pictures the way they learn to talk: by watching us. Tap the buttons yourself while you talk ("Do you <b>want</b> <b>more</b>?"). Use "🧑‍🏫 Model" so your taps don't count in the word report. Don't wait for the child to get it right, and don't require them to tap.</p>
   <label>2. Keep buttons in the same place</label>
   <p class="hint">Children remember where words are, like letters on a keyboard. Hide a button instead of deleting or moving it. Add new words at the end.</p>
   <label>3. Make it theirs</label>
@@ -307,7 +323,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <label>5. Keep the child in the board (iPad)</label>
   <p class="hint">Settings, then Accessibility, then Guided Access: turn it on. Open the board and triple-click the side or Home button to lock the iPad to the board. On Android, use "App pinning" in Security settings.</p>
   <label>6. Track progress</label>
-  <p class="hint">Open "Word report" for the most used words and new words. Copy it into notes for IEP meetings or the speech therapist.</p>
+  <p class="hint">Open "📊 Report" for the most used words and new words. Copy it into notes for IEP meetings or the speech therapist.</p>
   <div class="acts"><button class="btn pri" data-close>Got it</button></div>
 </div></div>
 
@@ -477,9 +493,9 @@ function render(){
   applyTheme();
   document.body.classList.toggle('editing',editing);document.body.classList.toggle('modeling',modeling&&!editing);
   document.body.classList.toggle('nostrip',!S.set.strip);
-  const cp=page(),shown=S.pages.filter(p=>editing||!p.hide||p.id===cp.id);
+  const cp=page(),shown=S.pages.filter(p=>!p.hide||p.id===cp.id);
   const home=(S.pages.find(p=>p.id===from)||S.pages.find(p=>!p.hide)||S.pages[0]).id;
-  $('tabs').innerHTML=(!editing&&cp.hide?`<button data-p="${esc(home)}" class="bk">◀ Back</button>`:'')+shown.map(p=>`<button data-p="${esc(p.id)}" class="${p.id===cp.id?'on':''}">${esc(p.name)}${editing&&p.hide?' (hidden)':''}</button>`).join('');
+  $('tabs').innerHTML=(cp.hide?`<button data-p="${esc(home)}" class="bk">◀ Back</button>`:'')+shown.map(p=>`<button data-p="${esc(p.id)}" class="${p.id===cp.id?'on':''}">${esc(p.name)}</button>`).join('');
   $('who').textContent=ALL.kids.length>1?'Board: '+kid().name:'';
   const g=$('grid');
   if(cp.kind==='schedule'){drawSchedule(cp,g);$('pager').classList.remove('show');drawStrip();scanReset();return}
@@ -636,7 +652,10 @@ $('tLeft').onclick=()=>move(-1);$('tRight').onclick=()=>move(1);
 $('tDel').onclick=()=>ask('Delete this button?',`“${ed.label}” will be removed from this page.`,'Delete',()=>{const P=page();P.tiles=P.tiles.filter(x=>x.id!==edId);close('tileDlg');save();render()});
 
 /* ---------- pages ---------- */
-$('pgEdit').onclick=()=>{const P=page();$('pGrid').innerHTML='<option value="">Same as the board setting</option>'+GRIDS.map(([c,r],i)=>`<option value="${i}">${c*r} buttons (${c} across, ${r} down)</option>`).join('');$('pGrid').value=P.cols?String(GRIDS.findIndex(([c,r])=>c===P.cols&&r===P.rows)):'';$('pName').value=P.name;$('pTab').checked=!page().hide;$('pSched').checked=page().kind==='schedule';$('pt').textContent='Change page';$('pDel').hidden=S.pages.length<2;open('pageDlg')};
+$('pgEdit').onclick=()=>{close('pagesDlg');const P=page();$('pGrid').innerHTML='<option value="">Same as the board setting</option>'+GRIDS.map(([c,r],i)=>`<option value="${i}">${c*r} buttons (${c} across, ${r} down)</option>`).join('');$('pGrid').value=P.cols?String(GRIDS.findIndex(([c,r])=>c===P.cols&&r===P.rows)):'';$('pName').value=P.name;$('pTab').checked=!page().hide;$('pSched').checked=page().kind==='schedule';$('pt').textContent='Change page';$('pDel').hidden=S.pages.length<2;open('pageDlg')};
+function drawPages(){const cp=page();$('plist').innerHTML=S.pages.map(p=>`<button data-go="${esc(p.id)}" class="${p.id===cp.id?'on':''}">${esc(p.name)}<small>${p.id===cp.id?'You are here. ':''}${p.hide?'Opens from a button':'Shown as a tab'}${p.kind==='schedule'?', schedule':''}</small></button>`).join('')}
+$('pages').onclick=()=>{drawPages();open('pagesDlg')};
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;from=null;S.cur=b.dataset.go;pg=0;render();store();close('pagesDlg');toast('Now on: '+page().name)});
 $('addPage').onclick=()=>{const p={id:uid(),name:'New page',tiles:[]};S.pages.push(p);S.cur=p.id;pg=0;save();render();$('pgEdit').onclick()};
 $('pSave').onclick=()=>{const n=$('pName').value.trim(),P=page();if(n)P.name=n;P.hide=!$('pTab').checked;P.kind=$('pSched').checked?'schedule':'';const gi=$('pGrid').value;if(gi===''){delete P.cols;delete P.rows}else{const g=GRIDS[+gi];if(g){P.cols=g[0];P.rows=g[1]}}close('pageDlg');save();render()};
 function movePage(d){const i=S.pages.findIndex(p=>p.id===S.cur),j=i+d;if(j<0||j>=S.pages.length)return;[S.pages[i],S.pages[j]]=[S.pages[j],S.pages[i]];save();render()}
