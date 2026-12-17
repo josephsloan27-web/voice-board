@@ -41,8 +41,9 @@ header{background:var(--bar);color:var(--barink);padding:calc(8px + var(--safe-t
 .hb svg{width:30px;height:30px}
 #say{background:var(--acc);color:#1b1424;width:96px}
 #back,#clear{background:rgba(255,255,255,.14);color:#fff}
-#lock{width:52px;background:transparent;color:rgba(255,255,255,.55);position:relative}
-#lock svg{width:24px;height:24px}
+#lock{width:64px;background:transparent;color:rgba(255,255,255,.85);position:relative}
+#lock .lk{font-size:11px;font-weight:700}
+#lock svg{width:26px;height:26px}
 #ring{position:absolute;inset:6px;border-radius:50%;border:3px solid var(--acc);opacity:0;transform:scale(.6);transition:none}
 #lock.hold #ring{opacity:1;transform:scale(1);transition:transform 2s linear,opacity .2s}
 
@@ -147,7 +148,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <button class="hb" id="back" aria-label="Remove last word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>Undo</button>
   <button class="hb" id="clear" aria-label="Clear sentence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Clear</button>
   <button class="hb" id="say" aria-label="Speak sentence"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Speak</button>
-  <button class="hb" id="lock" aria-label="Grown-up settings: press and hold"><span id="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></button>
+  <button class="hb" id="lock" aria-label="Settings for grown-ups: press and hold"><span id="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lk">Settings</span></button>
 </header>
 <nav id="tabs" aria-label="Pages"></nav>
 <main>
@@ -509,8 +510,8 @@ document.addEventListener('click',e=>{if(+S.set.scan&&!editing&&e.isTrusted&&!do
 
 /* ---------- grown-up lock: hold 2 s, then a sum ---------- */
 let holdT=0;const L=$('lock');
-const hs=e=>{e.preventDefault();L.classList.add('hold');holdT=setTimeout(()=>{L.classList.remove('hold');openGate()},2000)};
-const he=()=>{clearTimeout(holdT);L.classList.remove('hold')};
+const hs=e=>{e.preventDefault();hold0=Date.now();L.classList.add('hold');holdT=setTimeout(()=>{L.classList.remove('hold');openGate()},2000)};
+let hold0=0;const he=()=>{if(L.classList.contains('hold')&&Date.now()-hold0<1500)toast('Grown-ups: keep holding for 2 seconds');clearTimeout(holdT);L.classList.remove('hold')};
 L.addEventListener('pointerdown',hs);['pointerup','pointerleave','pointercancel'].forEach(x=>L.addEventListener(x,he));
 L.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGate()}});
 L.addEventListener('contextmenu',e=>e.preventDefault());
