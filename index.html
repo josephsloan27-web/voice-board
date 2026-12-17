@@ -61,6 +61,7 @@ main{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px;border-top:
 .tile .p{font-size:clamp(34px,9vmin,96px);line-height:1}
 .tile img{flex:1;width:100%;min-height:0;object-fit:contain;border-radius:10px}
 .tile .l{font-weight:700;font-size:clamp(16px,2.6vmin,28px);text-align:center;line-height:1.1}
+@supports(container-type:size){.tile{container-type:size}.tile .p{font-size:clamp(22px,56cqmin,112px)}.tile .l{font-size:clamp(15px,17cqmin,32px)}}
 .tile.go::after{content:"";position:absolute;top:0;right:0;border:14px solid transparent;border-top-color:rgba(0,0,0,.35);border-right-color:rgba(0,0,0,.35);border-top-right-radius:14px}
 .tile.empty{background:transparent;border:3px dashed var(--line)}
 .tile.add{background:transparent;border:3px dashed var(--muted);color:var(--muted);font-weight:700}
@@ -126,9 +127,14 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 .vp{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .vp button{min-height:96px;border-radius:14px;border:3px solid var(--line);background:var(--panel);display:grid;place-items:center;gap:2px;font-weight:700;padding:8px}
 .vp button span{font-size:40px;line-height:1}.vp button.on{border-color:var(--bar);box-shadow:0 0 0 3px var(--acc)}
+#mbar{display:none;background:#1d6e8a;color:#fff;padding:8px 10px calc(8px + var(--safe-b));gap:8px;align-items:center}
+.modeling #mbar{display:flex}#mbar b{margin-right:auto}#mbar button{min-height:48px;padding:0 16px;border-radius:12px;background:#fff;color:#1b1424;font-weight:700}
+.tile.model{box-shadow:0 0 0 6px #1d6e8a}
+.tile.star{box-shadow:0 0 0 5px var(--acc),0 0 18px 6px var(--acc);animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 5px var(--acc),0 0 4px 1px var(--acc)}}
 @media(max-height:520px){header{padding-top:calc(4px + var(--safe-t));padding-bottom:4px}#strip{min-height:50px}.hb{width:60px;font-size:12px}.hb svg{width:22px;height:22px}#say{width:72px}
- .chip{height:42px}.chip .p{font-size:20px}nav{padding-top:4px}nav button{min-height:40px;padding:4px 14px}main{padding:6px;gap:6px}#grid{gap:6px}.tile{padding:2px;gap:0;border-radius:12px}.tile .l{font-size:14px}.tile .p{font-size:clamp(22px,8vmin,60px)}}
-@media(prefers-reduced-motion:reduce){.tile,.tile:active,.tile.hit{transition:none;transform:none}#lock.hold #ring{transition:opacity .2s}}
+ .chip{height:42px}.chip .p{font-size:20px}nav{padding-top:4px}nav button{min-height:40px;padding:4px 14px}main{padding:6px;gap:6px}#grid{gap:6px}.tile{padding:2px;gap:0;border-radius:12px}}
+@media(prefers-reduced-motion:reduce){.tile.star{animation:none}.tile,.tile:active,.tile.hit{transition:none;transform:none}#lock.hold #ring{transition:opacity .2s}}
 </style>
 </head>
 <body>
@@ -148,10 +154,13 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <b>Grown-up mode: tap a button to change it <span id="who"></span></b>
   <button id="pgEdit">This page…</button>
   <button id="addPage">Add page</button>
+  <button id="model">Teacher model</button>
   <button id="report">Word report</button>
   <button id="settings">Settings</button>
   <button id="done">Done</button>
 </div>
+
+<div id="mbar"><b>Teacher modeling: point and say each word. These taps are not counted in the report.</b><button id="mstop">Stop modeling</button></div>
 
 <div class="dlg" id="gate" role="dialog" aria-modal="true" aria-labelledby="gq"><div class="card">
   <h2 id="gq">Grown-ups only</h2>
@@ -181,6 +190,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <p class="hint" id="recState"></p>
   <div id="tLinkRow"><label for="tLink">When tapped, also open a page</label>
   <select id="tLink"></select></div>
+  <label><input type="checkbox" id="tStar"> Word of the week (makes this button glow)</label>
   <label><input type="checkbox" id="tOff"> Hide from the child for now (keeps its place)</label>
   <div class="acts">
     <button class="btn bad" id="tDel">Delete</button>
@@ -195,6 +205,8 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <h2 id="pt">Page</h2>
   <label for="pName">Page name</label>
   <input type="text" id="pName" maxlength="24" autocomplete="off">
+  <label for="pGrid">Buttons on this page</label>
+  <select id="pGrid"></select>
   <label><input type="checkbox" id="pSched"> Show as a schedule (steps in order, tap to mark done)</label>
   <label><input type="checkbox" id="pTab"> Show as a tab (turn off for pages opened from a button like “I want”)</label>
   <div class="row" style="margin-top:14px"><button class="btn" id="pLeft">Move tab left</button><button class="btn" id="pRight">Move tab right</button></div>
@@ -232,6 +244,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <div class="row"><button class="btn" id="bCopy">Copy backup</button><button class="btn" id="bShow">Paste a backup</button><button class="btn bad" id="bReset">Start over</button></div>
   <div id="bBox" hidden><textarea id="bText" aria-label="Backup text"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" id="bLoad">Load this backup</button></div></div>
   <p class="hint" id="sync"></p>
+  <p class="hint">Core page words: Universal Core vocabulary, Center for Literacy and Disability Studies, UNC Chapel Hill (CC BY 4.0). Layout and pictures are this app's own.</p>
   <div class="acts"><button class="btn pri" data-close>Close</button></div>
 </div></div>
 
@@ -257,7 +270,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 {
 const KEY='myvoiceboard.v1';
 const COLS={y:'People',g:'Actions',b:'Describing',o:'Things',p:'Social',v:'Places',r:'Stop / help',w:'Other'};
-const GRIDS=[[2,1],[2,2],[3,2],[4,2],[3,3],[4,3],[5,3],[5,4],[6,4],[8,5]];
+const GRIDS=[[2,1],[2,2],[3,2],[4,2],[3,3],[4,3],[4,4],[5,3],[5,4],[6,4],[6,5],[6,6],[8,5]];
 const EMOJI='😀 😢 😠 😨 😴 🤒 🤕 😋 🥱 🤗 👍 👎 ✋ 👋 🙏 🛑 🆘 ❤️ ⭐ ✅ ❌ ❓ 🍎 🍌 🍇 🍓 🥕 🍕 🍔 🌭 🍟 🥪 🍝 🍗 🥛 🧃 💧 🍪 🍦 🥣 🧸 ⚽ 🏀 🎨 🧩 📚 🎵 📺 📱 🎮 🛝 🚲 🛁 🚽 🪥 🛏️ 👕 👟 🧥 🏠 🏫 🚌 🚗 🌳 🏥 🛒 👩 👨 👧 👦 👶 👵 👴 👩‍🏫 🐶 🐱 ☀️ 🌧️ ⏰ ✏️ ✂️ 🎒 💊 🩹 🧻 🔊 🔇 ⬆️ ⬇️ ➡️ 🔁'.split(' ');
 
 const T=(label,pic,c,say,link)=>({id:uid(),label,pic,c,say:say||'',img:'',link:link||''});
@@ -269,11 +282,19 @@ function starter(){
    p('talk','Talk',[T('I want','🤲','g','I want','want'),T('I need','🙋','g','I need','need'),T('I have to','👉','g','I have to','have'),T('I feel','💗','b','I feel','feel'),
      T('I am','🧒','y','I am','am'),T('I like','👍','g','I like','like'),T('I don\'t like','👎','g','I don\'t like','dislike'),T('Can I','❓','g','can I','can'),
      T('yes','✅','p'),T('no','❌','p'),T('help','🆘','r','help me please'),T('stop','🛑','r')]),
+   {id:'core',name:'Core',cols:6,rows:6,hide:false,tiles:[
+     T('I','🙋','y'),T('want','🤲','g'),T('more','➕','b'),T('help','🤝','g'),T('stop','🛑','r'),T('what','❓','v'),
+     T('you','👉','y'),T('like','👍','g'),T('go','🚶','g'),T('not','🚫','r'),T('finished','🏁','b'),T('where','🗺️','v'),
+     T('it','📦','y'),T('get','🫴','g'),T('make','🔨','g'),T('all','💯','b'),T('some','🤏','b'),T('who','🧑','v'),
+     T('he','👦','y'),T('look','👀','g'),T('put','📥','g'),T('in','🫙','w'),T('on','🔛','w'),T('why','🤔','v'),
+     T('she','👧','y'),T('do','🛠️','g'),T('open','📂','g'),T('up','⬆️','w'),T('here','📍','w'),T('when','⏰','v'),
+     T('can','💪','g'),T('turn','🔄','g'),T('good','⭐','b'),T('same','🟰','b'),T('different','🔀','b'),T('that','👆','w')]},
    p('quick','Quick',[T('I\'m happy','😀','b','I\'m happy'),T('I\'m sad','😢','b','I\'m sad'),T('I don\'t feel good','🤢','r','I don\'t feel good'),T('I\'m hurt','🤕','r','I\'m hurt'),
      T('I have to go potty','🚽','o','I have to go potty'),T('I\'m hungry','😋','b','I\'m hungry'),T('I\'m thirsty','💧','b','I\'m thirsty'),T('I need a break','🧸','g','I need a break'),
      T('I\'m all done','🏁','p','I\'m all done'),T('I want more','➕','g','I want more'),T('I don\'t know','🤷','p','I don\'t know'),T('too loud','🔇','r','it\'s too loud'),
      T('I\'m scared','😨','b','I\'m scared'),T('I\'m mad','😠','b','I\'m mad'),T('I\'m tired','😴','b','I\'m tired'),T('I need space','🫷','r','I need space please'),
-     T('my tummy hurts','🤰','r','my tummy hurts'),T('my head hurts','🤯','r','my head hurts'),T('I love you','❤️','p','I love you'),T('look at me','👀','p','look at me')]),
+     T('my tummy hurts','🤰','r','my tummy hurts'),T('my head hurts','🤯','r','my head hurts'),T('I love you','❤️','p','I love you'),T('look at me','👀','p','look at me'),
+     T('no thank you','🙅','p','no thank you'),T('I don\'t want it','👎','r','I don\'t want it'),T('what\'s that?','❓','v','what\'s that?'),T('my turn','🙋','p','my turn')]),
    p('want','I want',[T('snack','🥨','o'),T('drink','🥛','o'),T('water','💧','o'),T('juice','🧃','o'),T('milk','🥛','o'),T('apple','🍎','o'),T('banana','🍌','o'),T('cracker','🍪','o'),
      T('more','➕','b'),T('a turn','🙋','p'),T('a hug','🤗','g'),T('to go outside','🌳','v'),T('ball','⚽','o'),T('book','📚','o'),T('tablet','📱','o'),T('music','🎵','o'),T('toy','🧸','o'),T('mom','👩','y'),T('to go home','🏠','v'),T('to be alone','🫷','b')],1),
    p('need','I need',[T('help','🆘','r'),T('a break','🧸','g'),T('the bathroom','🚽','o'),T('a drink','💧','o'),T('quiet','🔇','b'),T('a hug','🤗','g'),
@@ -293,21 +314,26 @@ function starter(){
      T('sit here','🪑','g','sit here?'),T('go home','🏠','v','go home?'),T('watch','📺','o','watch?'),T('try','👐','g','try?')],1),
    {id:'day',name:'My day',kind:'schedule',hide:false,tiles:[T('school','🏫','v','first, school'),T('circle time','⭕','p'),T('work','✏️','g','work time'),T('snack','🥨','o','snack time'),T('play','🧸','g','play time'),T('lunch','🥪','o','lunch time'),T('outside','🌳','v','outside time'),T('go home','🚌','v','time to go home')]},
    {id:'ft',name:'First / Then',kind:'schedule',hide:false,tiles:[T('work','✏️','g','first work'),T('play','🧸','g','then play')]},
+   {id:'describe',name:'Describe',cols:4,rows:4,hide:false,tiles:[T('big','🐘','b'),T('little','🐭','b'),T('hot','🔥','b'),T('cold','🧊','b'),
+     T('red','🟥','b'),T('blue','🟦','b'),T('yellow','🟨','b'),T('green','🟩','b'),T('fast','🐇','b'),T('slow','🐢','b'),T('loud','📢','b'),T('quiet','🤫','b'),
+     T('soft','🧸','b'),T('hard','🪨','b'),T('wet','💦','b'),T('yucky','🤢','b')]},
    p('people','People',[T('hello','👋','p'),T('bye bye','👋','p'),T('please','🙏','p'),T('thank you','💛','p'),T('sorry','😔','p','I\'m sorry'),T('my turn','🙋','p'),
      T('your turn','👉','p'),T('mom','👩','y'),T('dad','👨','y'),T('teacher','👩‍🏫','y'),T('friend','🧒','y'),T('wait','✋','r','wait please')])
   ];
-  return {v:2,saved:0,cur:'talk',set:{cols:4,rows:3,voice:'',rate:1,pitch:1,strip:true,labels:true,delay:400,back:true,scan:0},pages};
+  return {v:3,saved:0,cur:'talk',set:{cols:4,rows:3,voice:'',rate:1,pitch:1,strip:true,labels:true,delay:400,back:true,scan:0},pages};
 }
 
 /* ---------- children (each child has their own board) ---------- */
 let ALL;try{ALL=JSON.parse(localStorage.getItem(KEY+'.kids'))}catch(e){}
 if(!ALL||!Array.isArray(ALL.kids)||!ALL.kids.length)ALL={saved:0,cur:'k1',kids:[{id:'k1',name:'Child 1'}]};
 const bkey=id=>id==='k1'?KEY:KEY+'.'+id;
-const fix=b=>{b.set={...starter().set,...b.set};b.log=b.log||{};return b};
+const fix=b=>{const st=starter();b.set={...st.set,...b.set};b.log=b.log||{};
+  if((b.v||1)<3){['core','describe'].forEach(id=>{if(!b.pages.some(p=>p.id===id)){const np=st.pages.find(p=>p.id===id),i=st.pages.indexOf(np);b.pages.splice(Math.min(i,b.pages.length),0,np)}});b.v=3}
+  return b};
 function loadBoard(id){let b=null;try{b=JSON.parse(localStorage.getItem(bkey(id)))}catch(e){}
   return fix(b&&Array.isArray(b.pages)&&b.pages.length&&b.saved?b:starter())}
 let S=loadBoard(ALL.cur);
-let sent=[],pg=0,editing=false,lastTap=0,lastId='',from=null,done=new Set();
+let modeling=false,sent=[],pg=0,editing=false,lastTap=0,lastId='',from=null,done=new Set();
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const page=()=>S.pages.find(p=>p.id===S.cur)||S.pages[0];
@@ -361,7 +387,7 @@ const sayTile=t=>t.rec?playRec(t.rec,t.say||t.label):speak(t.say||t.label);
 
 /* ---------- drawing ---------- */
 function render(){
-  document.body.classList.toggle('editing',editing);
+  document.body.classList.toggle('editing',editing);document.body.classList.toggle('modeling',modeling&&!editing);
   document.body.classList.toggle('nostrip',!S.set.strip);
   const cp=page(),shown=S.pages.filter(p=>editing||!p.hide||p.id===cp.id);
   const home=(S.pages.find(p=>p.id===from)||S.pages.find(p=>!p.hide)||S.pages[0]).id;
@@ -370,7 +396,7 @@ function render(){
   const g=$('grid');
   if(cp.kind==='schedule'){drawSchedule(cp,g);$('pager').classList.remove('show');drawStrip();scanReset();return}
   g.className='';
-  const cols=S.set.cols,rows=S.set.rows,per=cols*rows;
+  const cols=cp.cols||S.set.cols,rows=cp.rows||S.set.rows,per=cols*rows;
   const vis=editing?cp.tiles:cp.tiles;
   const list=editing?[...vis,{add:1}]:vis;
   const pages=Math.max(1,Math.ceil(list.length/per));if(pg>=pages)pg=pages-1;
@@ -378,7 +404,7 @@ function render(){
   const slice=list.slice(pg*per,pg*per+per);
   let h=slice.map(t=>t.add?`<button class="tile add" data-add="1"><span class="p">＋</span><span class="l">Add button</span></button>`:
     (t.off&&!editing)?'<div class="tile empty" aria-hidden="true"></div>':
-    `<button class="tile c-${esc(t.c||'w')}${t.link?' go':''}${t.off?' off':''}" data-t="${esc(t.id)}" aria-label="${esc(t.label)}">${face(t)}${S.set.labels||!(t.pic||t.img)?`<span class="l">${esc(t.label)}</span>`:''}${t.rec?'<span class="mic" aria-hidden="true">●</span>':''}</button>`).join('');
+    `<button class="tile c-${esc(t.c||'w')}${t.link?' go':''}${t.off?' off':''}${t.star?' star':''}" data-t="${esc(t.id)}" aria-label="${esc(t.label)}">${face(t)}${S.set.labels||!(t.pic||t.img)?`<span class="l">${esc(t.label)}</span>`:''}${t.rec?'<span class="mic" aria-hidden="true">●</span>':''}</button>`).join('');
   for(let i=slice.length;i<per;i++)h+='<div class="tile empty" aria-hidden="true"></div>';
   g.innerHTML=h;
   $('pager').classList.toggle('show',pages>1);$('pnum').textContent=`${pg+1} of ${pages}`;
@@ -407,7 +433,7 @@ $('grid').addEventListener('click',e=>{
   const P=page(),t=P.tiles.find(x=>x.id===b.dataset.t);if(!t)return;
   const now=Date.now();if(t.id===lastId&&now-lastTap<(+S.set.delay||0))return;lastTap=now;lastId=t.id;
   b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),150);
-  sayTile(t);logTap(t);
+  sayTile(t);if(!modeling)logTap(t);else{b.classList.add('model');setTimeout(()=>b.classList.remove('model'),1200)}
   if(P.kind==='schedule'){done.has(t.id)?done.delete(t.id):done.add(t.id);render();return}
   if(S.set.strip){sent.push({label:t.say||t.label,pic:t.pic,img:t.img,c:t.c});drawStrip()}
   if(t.link&&S.pages.some(p=>p.id===t.link)){from=S.cur;S.cur=t.link;pg=0;setTimeout(render,120)}
@@ -437,7 +463,7 @@ L.addEventListener('pointerdown',hs);['pointerup','pointerleave','pointercancel'
 L.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGate()}});
 L.addEventListener('contextmenu',e=>e.preventDefault());
 let want='',typed='';
-function openGate(){if(editing){editing=false;render();return}
+function openGate(){if(editing){editing=false;render();return}if(modeling){modeling=false;render();return}
   const a=6+Math.floor(Math.random()*7),b=4+Math.floor(Math.random()*8);want=String(a+b);typed='';
   $('gtext').textContent=`To change the board, type the answer: ${a} + ${b}`;$('ans').textContent='';open('gate')}
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
@@ -461,7 +487,7 @@ function openTile(id){
   const t=id?page().tiles.find(x=>x.id===id):T('','⭐','w');
   edId=id;ed={...t};
   $('tt').textContent=id?'Change button':'New button';
-  $('tLabel').value=ed.label;$('tSay').value=ed.say;$('tPic').value=ed.pic;$('tOff').checked=!!ed.off;
+  $('tLabel').value=ed.label;$('tSay').value=ed.say;$('tPic').value=ed.pic;$('tOff').checked=!!ed.off;$('tStar').checked=!!ed.star;
   $('tLink').innerHTML='<option value="">No, stay here</option>'+S.pages.filter(p=>p.id!==S.cur).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   $('tLink').value=ed.link||'';$('tLinkRow').hidden=page().kind==='schedule';
   ['tDel','tLeft','tRight'].forEach(b=>$(b).hidden=!id);
@@ -502,7 +528,7 @@ $('tAFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 $('tPlay').onclick=()=>playRec(ed.rec,ed.label);
 $('tNoRec').onclick=()=>{ed.rec='';prev()};
 $('tSave').onclick=()=>{stopRec();prev();ed.label=ed.label.trim();if(!ed.label){toast('Type a word first');return}
-  ed.link=$('tLink').value;ed.off=$('tOff').checked;const P=page();
+  ed.link=$('tLink').value;ed.off=$('tOff').checked;ed.star=$('tStar').checked;const P=page();
   if(edId){const i=P.tiles.findIndex(x=>x.id===edId);P.tiles[i]=ed}else P.tiles.push(ed);
   close('tileDlg');save();render()};
 function move(d){const P=page(),i=P.tiles.findIndex(x=>x.id===edId),j=i+d;if(i<0||j<0||j>=P.tiles.length)return;[P.tiles[i],P.tiles[j]]=[P.tiles[j],P.tiles[i]];save();render();toast(d<0?'Moved earlier':'Moved later')}
@@ -510,12 +536,14 @@ $('tLeft').onclick=()=>move(-1);$('tRight').onclick=()=>move(1);
 $('tDel').onclick=()=>ask('Delete this button?',`“${ed.label}” will be removed from this page.`,'Delete',()=>{const P=page();P.tiles=P.tiles.filter(x=>x.id!==edId);close('tileDlg');save();render()});
 
 /* ---------- pages ---------- */
-$('pgEdit').onclick=()=>{$('pName').value=page().name;$('pTab').checked=!page().hide;$('pSched').checked=page().kind==='schedule';$('pt').textContent='Change page';$('pDel').hidden=S.pages.length<2;open('pageDlg')};
+$('pgEdit').onclick=()=>{const P=page();$('pGrid').innerHTML='<option value="">Same as the board setting</option>'+GRIDS.map(([c,r],i)=>`<option value="${i}">${c*r} buttons (${c} across, ${r} down)</option>`).join('');$('pGrid').value=P.cols?String(GRIDS.findIndex(([c,r])=>c===P.cols&&r===P.rows)):'';$('pName').value=P.name;$('pTab').checked=!page().hide;$('pSched').checked=page().kind==='schedule';$('pt').textContent='Change page';$('pDel').hidden=S.pages.length<2;open('pageDlg')};
 $('addPage').onclick=()=>{const p={id:uid(),name:'New page',tiles:[]};S.pages.push(p);S.cur=p.id;pg=0;save();render();$('pgEdit').onclick()};
-$('pSave').onclick=()=>{const n=$('pName').value.trim(),P=page();if(n)P.name=n;P.hide=!$('pTab').checked;P.kind=$('pSched').checked?'schedule':'';close('pageDlg');save();render()};
+$('pSave').onclick=()=>{const n=$('pName').value.trim(),P=page();if(n)P.name=n;P.hide=!$('pTab').checked;P.kind=$('pSched').checked?'schedule':'';const gi=$('pGrid').value;if(gi===''){delete P.cols;delete P.rows}else{const g=GRIDS[+gi];if(g){P.cols=g[0];P.rows=g[1]}}close('pageDlg');save();render()};
 function movePage(d){const i=S.pages.findIndex(p=>p.id===S.cur),j=i+d;if(j<0||j>=S.pages.length)return;[S.pages[i],S.pages[j]]=[S.pages[j],S.pages[i]];save();render()}
 $('pLeft').onclick=()=>movePage(-1);$('pRight').onclick=()=>movePage(1);
 $('pDel').onclick=()=>ask('Delete this page?',`“${page().name}” and all its buttons will be removed.`,'Delete page',()=>{const id=S.cur;S.pages=S.pages.filter(p=>p.id!==id);S.pages.forEach(p=>p.tiles.forEach(t=>{if(t.link===id)t.link=''}));S.cur=S.pages[0].id;close('pageDlg');save();render()});
+$('model').onclick=()=>{editing=false;modeling=true;render();toast('Modeling on')};
+$('mstop').onclick=()=>{modeling=false;render();toast('Modeling off')};
 $('done').onclick=()=>{editing=false;render();toast('Board is locked')};
 
 /* ---------- word report ---------- */
