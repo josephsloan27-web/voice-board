@@ -296,7 +296,7 @@ function starter(){
    p('people','People',[T('hello','👋','p'),T('bye bye','👋','p'),T('please','🙏','p'),T('thank you','💛','p'),T('sorry','😔','p','I\'m sorry'),T('my turn','🙋','p'),
      T('your turn','👉','p'),T('mom','👩','y'),T('dad','👨','y'),T('teacher','👩‍🏫','y'),T('friend','🧒','y'),T('wait','✋','r','wait please')])
   ];
-  return {v:2,saved:0,cur:'talk',set:{cols:4,rows:3,voice:'',rate:.9,pitch:1,strip:true,labels:true,delay:400,back:true,scan:0},pages};
+  return {v:2,saved:0,cur:'talk',set:{cols:4,rows:3,voice:'',rate:1,pitch:1,strip:true,labels:true,delay:400,back:true,scan:0},pages};
 }
 
 /* ---------- children (each child has their own board) ---------- */
@@ -340,13 +340,13 @@ async function playRec(id,fallback){try{const u=await recGet(id);if(!u)throw 0;s
 /* ---------- speech ---------- */
 const synth=window.speechSynthesis;
 function voices(){try{return synth?synth.getVoices():[]}catch(e){return[]}}
-let curU=null,warned=0;
+let curU=null,warned=0,queued=0;
 function speak(text){if(!text)return;if(!synth){noSound();return}try{
-  if(synth.speaking||synth.pending)synth.cancel();if(player)player.pause();if(synth.paused)synth.resume();
+  if(queued>=2||(!synth.speaking&&!synth.pending))queued=0;if(queued>=2){synth.cancel();queued=0}if(player)player.pause();if(synth.paused)synth.resume();
   const u=new SpeechSynthesisUtterance(text);curU=u;
   const v=voices().find(v=>v.voiceURI===S.set.voice);if(v)u.voice=v;u.lang=v?v.lang:(navigator.language||'en-US');u.rate=+S.set.rate||.9;u.pitch=+S.set.pitch||1;u.volume=1;
-  let ok=false;u.onstart=()=>{ok=true};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')noSound()};
-  synth.speak(u);setTimeout(()=>{if(!ok&&curU===u&&!synth.speaking)noSound()},2500)}catch(e){noSound()}}
+  let ok=false;u.onstart=()=>{ok=true};u.onend=()=>{queued=Math.max(0,queued-1)};u.onerror=e=>{queued=Math.max(0,queued-1);if(e.error!=='interrupted'&&e.error!=='canceled')noSound()};
+  queued++;synth.speak(u);setTimeout(()=>{if(!ok&&curU===u&&!synth.speaking)noSound()},2500)}catch(e){noSound()}}
 function noSound(){if(Date.now()-warned<15000)return;warned=Date.now();toast('No sound? Turn up the volume, or open the board in Safari or Chrome.')}
 /* keep the speakers awake: many PC speakers, HDMI monitors and Bluetooth devices
    go to sleep and swallow the first second of sound, so short words are lost */
@@ -415,7 +415,7 @@ $('grid').addEventListener('click',e=>{
 });
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;from=null;S.cur=b.dataset.p;pg=0;render();store()});
 $('prev').onclick=()=>{pg--;render()};$('next').onclick=()=>{pg++;render()};
-$('say').onclick=()=>speak(sent.map(t=>t.label).join(' '));
+$('say').onclick=()=>{try{synth&&synth.cancel()}catch(e){}queued=0;speak(sent.map(t=>t.label).join(' '))};
 $('back').onclick=()=>{sent.pop();drawStrip()};
 $('clear').onclick=()=>{sent=[];drawStrip()};
 
@@ -538,7 +538,7 @@ $('rClear').onclick=()=>ask('Clear the word report?','The counts for this child 
 $('sGrid').innerHTML=GRIDS.map(([c,r],i)=>`<option value="${i}">${c*r} buttons (${c} across, ${r} down)</option>`).join('');
 const FEM=/female|samantha|zira|karen|moira|tessa|victoria|fiona|serena|allison|ava|susan|kate|catherine|veena|hazel|aria|jenny|michelle|sonia|libby|nicky|salli|joanna|kimberly|ivy|google us english|google uk english female/i;
 const MAL=/(^|[^e])male|daniel|alex|david|mark|fred|aaron|arthur|gordon|rishi|oliver|tom|lee|guy|ryan|eric|thomas|james|google uk english male|matthew|joey|justin/i;
-const PRESETS=[{id:'girl',name:'Girl',pic:'👧',f:1,pitch:1.45,rate:.95},{id:'boy',name:'Boy',pic:'👦',f:0,pitch:1.35,rate:.95},{id:'woman',name:'Woman',pic:'👩',f:1,pitch:1.05,rate:.9},{id:'man',name:'Man',pic:'👨',f:0,pitch:.95,rate:.9}];
+const PRESETS=[{id:'girl',name:'Girl',pic:'👧',f:1,pitch:1.45,rate:1.05},{id:'boy',name:'Boy',pic:'👦',f:0,pitch:1.35,rate:1.05},{id:'woman',name:'Woman',pic:'👩',f:1,pitch:1.05,rate:1},{id:'man',name:'Man',pic:'👨',f:0,pitch:.95,rate:1}];
 function pickVoice(f){const vs=voices(),lang=(navigator.language||'en').slice(0,2).toLowerCase(),mine=vs.filter(v=>v.lang.toLowerCase().startsWith(lang)),pool=mine.length?mine:vs;
   const fem=pool.filter(v=>FEM.test(v.name)&&!/(^|[^e])male/i.test(v.name)),mal=pool.filter(v=>MAL.test(v.name)&&!FEM.test(v.name));
   const list=f?fem:mal,best=list.find(v=>v.localService)||list[0];return best?best.voiceURI:''}
