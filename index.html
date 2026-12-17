@@ -59,7 +59,7 @@ main{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px;border-top:
  border:3px solid rgba(0,0,0,.12);color:#1b1424;overflow:hidden;transition:transform .08s}
 .tile:active,.tile.hit{transform:scale(.95)}
 .tile .p{font-size:clamp(34px,9vmin,96px);line-height:1}
-.tile img{flex:1;width:100%;min-height:0;object-fit:contain;border-radius:10px}
+.tile img{flex:1;width:100%;min-height:0;object-fit:contain;border-radius:10px;image-rendering:auto}
 .tile .l{font-weight:700;font-size:clamp(16px,2.6vmin,28px);text-align:center;line-height:1.1}
 @supports(container-type:size){.tile{container-type:size}.tile .p{font-size:clamp(22px,56cqmin,112px)}.tile .l{font-size:clamp(15px,17cqmin,32px)}}
 .tile.go::after{content:"";position:absolute;top:0;right:0;border:14px solid transparent;border-top-color:rgba(0,0,0,.35);border-right-color:rgba(0,0,0,.35);border-top-right-radius:14px}
@@ -556,7 +556,7 @@ $('tTest').onclick=()=>speak($('tSay').value||$('tLabel').value);
 $('tPhoto').onclick=()=>$('tFile').click();
 $('tNoPhoto').onclick=()=>{ed.img='';prev()};
 $('tFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{toast('Adding photo…');const blob=await shrink(f,640);
+  try{toast('Adding photo…');const blob=await shrink(f,1024);
     ed.img=await storePhoto(blob);prev();toast('Photo added')
   }catch(x){toast('That photo could not be used')}};
 async function storePhoto(blob){
@@ -564,9 +564,17 @@ async function storePhoto(blob){
   if(assets){try{const a=await assets.upload(blob);return a.id}catch(x){}}
   try{const id='idb:'+uid();await recPut(id,blob);imgUrls[id]=URL.createObjectURL(blob);return id}catch(x){}
   return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)})}
-function shrink(f,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.82)};im.onerror=rej;im.src=u})}
+/* photos: sharp downscale (halving steps, high-quality smoothing), then the smallest good format:
+   WebP where the device can make it, otherwise JPEG; whichever file is smaller wins */
+async function shrink(f,max){max=1024;
+  const im=await new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=rej;i.src=u});
+  let w=im.naturalWidth,h=im.naturalHeight,src=im;const s=Math.min(1,max/Math.max(w,h)),tw=Math.round(w*s),th=Math.round(h*s);
+  while(w/2>=tw&&h/2>=th){const c=document.createElement('canvas');c.width=w=Math.round(w/2);c.height=h=Math.round(h/2);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);src=c}
+  const c=document.createElement('canvas');c.width=tw;c.height=th;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,tw,th);
+  const enc=(t,q)=>new Promise(r=>c.toBlob(b=>r(b),t,q));
+  const jpg=await enc('image/jpeg',.86),webp=await enc('image/webp',.84);
+  const ok=[jpg,webp&&webp.type==='image/webp'?webp:null].filter(Boolean).sort((p,q)=>p.size-q.size);
+  if(!ok.length)throw new Error('encode');return ok[0]}
 /* record a real voice */
 const canRec=!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
 let rec=null,recStream=null;
@@ -606,7 +614,7 @@ function openPhoto(){ph=null;$('phLabel').value='';$('phSay').value='';
   $('phPage').value=S.pages.some(p=>p.id==='photos')?'photos':page().kind==='schedule'?S.pages[0].id:S.cur;phDraw();open('photoDlg')}
 $('addPhoto').onclick=openPhoto;
 $('phTake').onclick=()=>$('phCam').click();$('phPick').onclick=()=>$('phLib').click();
-const phFile=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{toast('Adding photo…');ph=await storePhoto(await shrink(f,640));phDraw();$('phLabel').focus()}catch(x){toast('That photo could not be used')}};
+const phFile=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{toast('Adding photo…');ph=await storePhoto(await shrink(f,1024));phDraw();$('phLabel').focus()}catch(x){toast('That photo could not be used')}};
 $('phCam').onchange=phFile;$('phLib').onchange=phFile;
 $('phLabel').addEventListener('input',phDraw);
 $('phTest').onclick=()=>speak($('phSay').value||$('phLabel').value);
