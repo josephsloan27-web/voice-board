@@ -664,8 +664,10 @@ $('guide').onclick=()=>open('guideDlg');
 const blobToData=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
 $('fSave').onclick=async()=>{try{const out=JSON.parse(JSON.stringify(S)),photos={};
   for(const p of out.pages)for(const t of p.tiles){if(t.img&&t.img.startsWith('idb:')&&!photos[t.img]){const d=await idbOpen();const b=await new Promise(r=>{const q=d.transaction('rec').objectStore('rec').get(t.img);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)});if(b)photos[t.img]=await blobToData(b)}}
-  out.photos=photos;out.kidName=kid().name;const blob=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download=(kid().name||'board').replace(/[^\w -]/g,'')+' - voice board.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Board file saved')}
+  out.photos=photos;out.kidName=kid().name;const json=JSON.stringify(out),fname=(kid().name||'board').replace(/[^\w -]/g,'')+' - voice board.json';
+  if(window.claude&&claude.use){const dl=await claude.use('downloads').catch(()=>null);if(dl){try{await dl.save({filename:fname,data:json});toast('Board file saved')}catch(e){toast('Board file not saved')}return}}
+  const blob=new Blob([json],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Board file saved')}
   catch(e){toast('Saving a file is not allowed here. Use the offline app.')}};
 $('fOpen').onclick=()=>$('fIn').click();
 $('fIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=JSON.parse(await f.text());if(!Array.isArray(n.pages)||!n.pages.length)throw 0;
