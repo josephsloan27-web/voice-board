@@ -348,6 +348,15 @@ function speak(text){if(!text)return;if(!synth){noSound();return}try{
   let ok=false;u.onstart=()=>{ok=true};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')noSound()};
   synth.speak(u);setTimeout(()=>{if(!ok&&curU===u&&!synth.speaking)noSound()},2500)}catch(e){noSound()}}
 function noSound(){if(Date.now()-warned<15000)return;warned=Date.now();toast('No sound? Turn up the volume, or open the board in Safari or Chrome.')}
+/* keep the speakers awake: many PC speakers, HDMI monitors and Bluetooth devices
+   go to sleep and swallow the first second of sound, so short words are lost */
+let actx=null,keep=null;
+function wake(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!actx){actx=new AC();const b=actx.createBuffer(1,actx.sampleRate,actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*0.0004;
+    keep=actx.createBufferSource();keep.buffer=b;keep.loop=true;keep.connect(actx.destination);keep.start()}
+  if(actx.state==='suspended')actx.resume()}catch(e){}}
+addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);
+document.addEventListener('visibilitychange',()=>{try{if(!actx)return;document.hidden?actx.suspend():actx.resume()}catch(e){}});
 const sayTile=t=>t.rec?playRec(t.rec,t.say||t.label):speak(t.say||t.label);
 
 /* ---------- drawing ---------- */
