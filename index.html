@@ -269,6 +269,9 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 <div class="dlg" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="st"><div class="card">
   <h2 id="st">Settings</h2>
   <div class="welcome"><b>🎨 This board is fully yours to customize.</b>Change the colors, voice, button size, words and pictures to fit each child and the way you like it. Every child can have their own board. Changes save by themselves, and the main choices are right here. Everything else is under “More”.</div>
+  <label class="langtop">🌎 Language / Idioma</label>
+  <div class="vp lp" id="lPick"><button data-l="en"><span aria-hidden="true" class="bub">Hi</span>English</button><button data-l="es"><span aria-hidden="true" class="bub">Hola</span>Español</button><button data-l="both"><span aria-hidden="true">🌎</span>Both<small>switch button on top</small></button></div>
+  <div id="gRow" hidden><p class="hint">Spanish words for a: / Palabras para:</p><div class="vp lp" id="gPick"><button data-g="o"><span aria-hidden="true">👦</span>Niño<small>boy: cansado</small></button><button data-g="a"><span aria-hidden="true">👧</span>Niña<small>girl: cansada</small></button></div></div>
   <label>Board colors</label>
   <div class="th" id="thPick"></div>
   <label for="sGrid">Buttons per screen</label>
@@ -276,9 +279,6 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <label>Voice</label>
   <div class="vp" id="vPick"></div>
   <p class="hint">Tap a voice to hear it and choose it. Each child's board keeps its own voice.</p>
-  <label>Language / Idioma</label>
-  <div class="vp lp" id="lPick"><button data-l="en"><span aria-hidden="true" class="bub">Hi</span>English</button><button data-l="es"><span aria-hidden="true" class="bub">Hola</span>Español</button><button data-l="both"><span aria-hidden="true">🌎</span>Both<small>switch button on top</small></button></div>
-  <div id="gRow" hidden><p class="hint">Spanish words for a: / Palabras para:</p><div class="vp lp" id="gPick"><button data-g="o"><span aria-hidden="true">👦</span>Niño<small>boy: cansado</small></button><button data-g="a"><span aria-hidden="true">👧</span>Niña<small>girl: cansada</small></button></div></div>
   <label for="sKid">Whose board is this</label>
   <div class="row"><select id="sKid" style="flex:1"></select></div>
   <div class="row" style="margin-top:8px"><button class="btn" id="kName">Rename</button><button class="btn" id="kAdd">Add another child</button><button class="btn bad" id="kDel">Delete</button></div>
