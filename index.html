@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>My Voice Board</title>
+<meta name="claude:search" content="A picture talking board for children who communicate with pictures (AAC). Tapping a picture button speaks its word aloud and adds it to a sentence bar that can be spoken as a whole. A grown-up unlocks an edit mode to add words, photos, pages, grid size and voice settings. Similar to a speech-generating device or communication board app for tablets.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Voice Board">
+<meta name="theme-color" content="#3b1f5c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16121d);--ink:light-dark(#1b1424,#f3eefa);--muted:light-dark(#5c536a,#b9b0c6);
+--bar:#3b1f5c;--barink:#ffffff;--acc:#ffd23f;--line:light-dark(#e3dcec,#352c44);--panel:light-dark(#f4f0f8,#221b2c);
+--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;overflow:hidden;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font:inherit;font-size:17px;-webkit-user-select:text;user-select:text}
+
+/* sentence bar */
+header{background:var(--bar);color:var(--barink);padding:calc(8px + var(--safe-t)) 10px 8px;display:flex;gap:8px;align-items:stretch}
+#strip{flex:1;display:flex;gap:6px;align-items:center;overflow-x:auto;background:#ffffff;color:#1b1424;border-radius:14px;padding:6px 8px;min-height:76px;scrollbar-width:none}
+#strip:empty::before{content:"Tap a picture to talk";color:#8a8096;padding-left:6px}
+.chip{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;height:64px;padding:2px 6px;border-radius:10px;font-weight:700;font-size:14px}
+.chip .p{font-size:28px;line-height:1.1}.chip img{width:34px;height:34px;object-fit:cover;border-radius:6px}
+.hb{flex:none;width:76px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:15px;gap:2px;padding:4px}
+.hb svg{width:30px;height:30px}
+#say{background:var(--acc);color:#1b1424;width:96px}
+#back,#clear{background:rgba(255,255,255,.14);color:#fff}
+#lock{width:52px;background:transparent;color:rgba(255,255,255,.55);position:relative}
+#lock svg{width:24px;height:24px}
+#ring{position:absolute;inset:6px;border-radius:50%;border:3px solid var(--acc);opacity:0;transform:scale(.6);transition:none}
+#lock.hold #ring{opacity:1;transform:scale(1);transition:transform 2s linear,opacity .2s}
+
+/* page tabs */
+nav{display:flex;gap:6px;padding:8px 10px 0;overflow-x:auto;scrollbar-width:none;background:var(--bg)}
+nav button{flex:none;min-height:52px;padding:6px 18px;border-radius:14px 14px 0 0;font-weight:700;background:var(--panel);color:var(--muted);border:2px solid var(--line);border-bottom:0}
+nav button.on{background:var(--bar);color:#fff;border-color:var(--bar)}
+nav button.bk{background:var(--acc);color:#1b1424;border-color:var(--acc)}
+
+/* board */
+main{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px;border-top:4px solid var(--bar);min-height:0}
+#grid{flex:1;display:grid;gap:10px;min-height:0}
+.tile{position:relative;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;
+ border:3px solid rgba(0,0,0,.12);color:#1b1424;overflow:hidden;transition:transform .08s}
+.tile:active,.tile.hit{transform:scale(.95)}
+.tile .p{font-size:clamp(34px,9vmin,96px);line-height:1}
+.tile img{flex:1;width:100%;min-height:0;object-fit:contain;border-radius:10px}
+.tile .l{font-weight:700;font-size:clamp(16px,2.6vmin,28px);text-align:center;line-height:1.1}
+.tile.go::after{content:"";position:absolute;top:0;right:0;border:14px solid transparent;border-top-color:rgba(0,0,0,.35);border-right-color:rgba(0,0,0,.35);border-top-right-radius:14px}
+.tile.empty{background:transparent;border:3px dashed var(--line)}
+.tile.add{background:transparent;border:3px dashed var(--muted);color:var(--muted);font-weight:700}
+.editing .tile:not(.add):not(.empty){outline:3px dashed var(--bar);outline-offset:-8px}
+#pager{display:none;gap:10px}
+#pager.show{display:flex}
+#pager button{flex:1;min-height:56px;border-radius:14px;background:var(--panel);border:2px solid var(--line);font-weight:700}
+#pager span{align-self:center;color:var(--muted);min-width:70px;text-align:center}
+
+/* Fitzgerald-style colours */
+.c-y{background:#fff1a8}.c-g{background:#c9efc1}.c-b{background:#c8e1ff}.c-o{background:#ffd7b0}.c-p{background:#ffd0e4}.c-w{background:#ffffff}.c-v{background:#e3d4ff}.c-r{background:#ffc4c0}
+
+/* edit bar */
+#ebar{display:none;background:var(--acc);color:#1b1424;padding:8px 10px calc(8px + var(--safe-b));gap:8px;flex-wrap:wrap;align-items:center}
+.editing #ebar{display:flex}
+#ebar b{margin-right:auto}
+#ebar button{min-height:48px;padding:0 16px;border-radius:12px;background:#fff;font-weight:700}
+#ebar #done{background:var(--bar);color:#fff}
+
+/* dialogs */
+.dlg{position:fixed;inset:0;background:rgba(10,6,16,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.dlg.open{display:flex}
+.card{background:var(--bg);color:var(--ink);border-radius:20px;padding:20px;width:min(560px,100%);max-height:calc(100% - 20px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.card h2{margin:0 0 12px;font-size:26px;line-height:1.1}
+.card label{display:block;font-weight:700;margin:14px 0 6px}
+.card input[type=text],.card select{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px}
+.card input[type=range]{width:100%;height:40px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-weight:700}
+.btn.pri{background:var(--bar);color:#fff;border-color:var(--bar)}
+.btn.bad{background:#fff;color:#b3261e;border-color:#f0b7b2}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.sw{width:48px;height:48px;border-radius:12px;border:3px solid rgba(0,0,0,.15)}
+.sw.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--acc)}
+.prev{display:flex;align-items:center;gap:12px;margin-top:8px}
+.prev .tile{width:110px;height:110px;flex:none}
+.hint{color:var(--muted);font-size:15px;margin:6px 0 0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pad button{min-height:60px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-size:24px;font-weight:700}
+#ans{font-size:34px;font-weight:700;text-align:center;min-height:48px;letter-spacing:4px}
+.emo{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;max-height:150px;overflow:auto;margin-top:8px}
+.emo button{font-size:28px;min-height:48px;border-radius:10px;background:var(--panel)}
+textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:8px;-webkit-user-select:text;user-select:text}
+#toast{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translateX(-50%);background:var(--bar);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.show{opacity:1}
+.nostrip header #strip,.nostrip header #back,.nostrip header #clear,.nostrip header #say{display:none}
+.nostrip header{justify-content:flex-end}
+#grid.sched{display:flex;flex-direction:column;gap:12px}
+.srow{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:10px;overflow-x:auto;min-height:0;scroll-snap-type:x mandatory}
+.srow{align-items:center}.srow .tile{scroll-snap-align:start;height:min(100%,380px)}
+.srow.ft{grid-auto-columns:minmax(0,1fr)}
+.step .n{position:absolute;top:8px;left:10px;font-weight:700;font-size:20px;background:rgba(255,255,255,.8);border-radius:10px;padding:0 10px}
+.step.done{opacity:.4;filter:grayscale(1)}
+.step.done::before{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:120px;color:#1b6e2f;font-weight:700;z-index:1}
+.sbar .hint{margin:0}
+.tile.off{opacity:.4}
+.tile .mic{position:absolute;top:6px;left:10px;color:#b3261e;font-size:14px}
+.scan{box-shadow:0 0 0 6px var(--acc),0 0 0 10px var(--bar)!important;transform:scale(1.02)}
+#who{font-size:14px;margin-right:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) 1fr 3em;gap:8px;align-items:center;margin:4px 0}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{display:block;height:18px;border-radius:6px;background:var(--bar)}.bar b{text-align:end}
+@media(max-width:600px){.hb{width:58px;font-size:12px}#say{width:70px}#strip{min-height:64px}.chip{height:54px;min-width:48px}}
+@media(max-height:520px){header{padding-top:calc(4px + var(--safe-t));padding-bottom:4px}#strip{min-height:50px}.hb{width:60px;font-size:12px}.hb svg{width:22px;height:22px}#say{width:72px}
+ .chip{height:42px}.chip .p{font-size:20px}nav{padding-top:4px}nav button{min-height:40px;padding:4px 14px}main{padding:6px;gap:6px}#grid{gap:6px}.tile{padding:2px;gap:0;border-radius:12px}.tile .l{font-size:14px}.tile .p{font-size:clamp(22px,8vmin,60px)}}
+@media(prefers-reduced-motion:reduce){.tile,.tile:active,.tile.hit{transition:none;transform:none}#lock.hold #ring{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<header>
+  <div id="strip" aria-live="polite" aria-label="Sentence"></div>
+  <button class="hb" id="back" aria-label="Remove last word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>Undo</button>
+  <button class="hb" id="clear" aria-label="Clear sentence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Clear</button>
+  <button class="hb" id="say" aria-label="Speak sentence"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Speak</button>
+  <button class="hb" id="lock" aria-label="Grown-up settings: press and hold"><span id="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></button>
+</header>
+<nav id="tabs" aria-label="Pages"></nav>
+<main>
+  <div id="grid"></div>
+  <div id="pager"><button id="prev">Back</button><span id="pnum"></span><button id="next">More</button></div>
+</main>
+<div id="ebar">
+  <b>Grown-up mode: tap a button to change it <span id="who"></span></b>
+  <button id="pgEdit">This page…</button>
+  <button id="addPage">Add page</button>
+  <button id="report">Word report</button>
+  <button id="settings">Settings</button>
+  <button id="done">Done</button>
+</div>
+
+<div class="dlg" id="gate" role="dialog" aria-modal="true" aria-labelledby="gq"><div class="card">
+  <h2 id="gq">Grown-ups only</h2>
+  <p class="hint" id="gtext"></p>
+  <div id="ans"></div>
+  <div class="pad" id="pad"></div>
+  <div class="acts"><button class="btn" data-close>Cancel</button></div>
+</div></div>
+
+<div class="dlg" id="tileDlg" role="dialog" aria-modal="true" aria-labelledby="tt"><div class="card">
+  <h2 id="tt">Change button</h2>
+  <div class="prev"><div id="tprev" class="tile"></div><p class="hint">This is how the button will look.</p></div>
+  <label for="tLabel">Word on the button</label>
+  <input type="text" id="tLabel" maxlength="40" autocomplete="off">
+  <label for="tSay">What it says out loud (leave empty to say the word)</label>
+  <div class="row"><input type="text" id="tSay" maxlength="200" autocomplete="off" style="flex:1"><button class="btn" id="tTest">Hear it</button></div>
+  <label>Picture</label>
+  <div class="row"><input type="text" id="tPic" maxlength="8" autocomplete="off" style="width:90px;font-size:28px;text-align:center" aria-label="Picture symbol">
+  <button class="btn" id="tPhoto">Use a photo</button><button class="btn" id="tNoPhoto">Remove photo</button>
+  <input type="file" id="tFile" accept="image/*" hidden></div>
+  <div class="emo" id="emo"></div>
+  <label>Colour</label>
+  <div class="row" id="tCols"></div>
+  <label>Voice for this button</label>
+  <div class="row"><button class="btn" id="tRec">Record a voice</button><button class="btn" id="tAudio">Choose a sound file</button><input type="file" id="tAFile" accept="audio/*" hidden>
+  <button class="btn" id="tPlay">Play</button><button class="btn" id="tNoRec">Use device voice</button></div>
+  <p class="hint" id="recState"></p>
+  <div id="tLinkRow"><label for="tLink">When tapped, also open a page</label>
+  <select id="tLink"></select></div>
+  <label><input type="checkbox" id="tOff"> Hide from the child for now (keeps its place)</label>
+  <div class="acts">
+    <button class="btn bad" id="tDel">Delete</button>
+    <button class="btn" id="tLeft">Move earlier</button>
+    <button class="btn" id="tRight">Move later</button>
+    <button class="btn" data-close>Cancel</button>
+    <button class="btn pri" id="tSave">Save</button>
+  </div>
+</div></div>
+
+<div class="dlg" id="pageDlg" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="card">
+  <h2 id="pt">Page</h2>
+  <label for="pName">Page name</label>
+  <input type="text" id="pName" maxlength="24" autocomplete="off">
+  <label><input type="checkbox" id="pSched"> Show as a schedule (steps in order, tap to mark done)</label>
+  <label><input type="checkbox" id="pTab"> Show as a tab (turn off for pages opened from a button like “I want”)</label>
+  <div class="row" style="margin-top:14px"><button class="btn" id="pLeft">Move tab left</button><button class="btn" id="pRight">Move tab right</button></div>
+  <div class="acts"><button class="btn bad" id="pDel">Delete page</button><button class="btn" data-close>Cancel</button><button class="btn pri" id="pSave">Save</button></div>
+</div></div>
+
+<div class="dlg" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="st"><div class="card">
+  <h2 id="st">Settings</h2>
+  <label for="sKid">Whose board is this</label>
+  <div class="row"><select id="sKid" style="flex:1"></select></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="kName">Rename</button><button class="btn" id="kAdd">Add another child</button><button class="btn bad" id="kDel">Delete</button></div>
+  <div id="kBox" hidden class="row" style="margin-top:8px"><input type="text" id="kText" maxlength="30" autocomplete="off" style="flex:1" aria-label="Child's name"><button class="btn pri" id="kOk">OK</button></div>
+  <label for="sGrid">Buttons per screen</label>
+  <select id="sGrid"></select>
+  <label for="sVoice">Voice</label>
+  <select id="sVoice"></select>
+  <label for="sRate">Speaking speed</label>
+  <input type="range" id="sRate" min="0.5" max="1.4" step="0.05">
+  <label for="sPitch">Voice pitch</label>
+  <input type="range" id="sPitch" min="0.6" max="1.6" step="0.05">
+  <div class="row"><button class="btn" id="sTest">Test voice</button></div>
+  <label><input type="checkbox" id="sStrip"> Show the sentence bar</label>
+  <label><input type="checkbox" id="sLabels"> Show words under pictures</label>
+  <label><input type="checkbox" id="sBack"> After a choice, go back to the starter page (I want, I need…)</label>
+  <label for="sDelay">Ignore a second tap on the same button for</label>
+  <select id="sDelay"><option value="0">No wait</option><option value="400">Short wait</option><option value="900">Medium wait</option><option value="1600">Long wait</option></select>
+  <label for="sScan">Scanning, for children who find pointing hard</label>
+  <select id="sScan"><option value="0">Off</option><option value="1200">On, fast</option><option value="2000">On, medium</option><option value="3000">On, slow</option></select>
+  <p class="hint">Buttons light up one at a time. Tapping anywhere on the screen chooses the lit button.</p>
+  <label>Backup</label>
+  <p class="hint">Copy the board to keep it safe, or paste a copy back in. Photos stay linked to this board.</p>
+  <div class="row"><button class="btn" id="bCopy">Copy backup</button><button class="btn" id="bShow">Paste a backup</button><button class="btn bad" id="bReset">Start over</button></div>
+  <div id="bBox" hidden><textarea id="bText" aria-label="Backup text"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" id="bLoad">Load this backup</button></div></div>
+  <p class="hint" id="sync"></p>
+  <div class="acts"><button class="btn pri" data-close>Close</button></div>
+</div></div>
+
+<div class="dlg" id="repDlg" role="dialog" aria-modal="true" aria-labelledby="rt"><div class="card">
+  <h2 id="rt">Word report</h2>
+  <p class="hint" id="rSum"></p>
+  <label>Most used words</label><div id="rWeek"></div>
+  <label>Taps per day</label><div id="rDays"></div>
+  <label>Words not used yet</label><p class="hint" id="rNever"></p>
+  <p class="hint">This stays on this board only. Copy it to share with a speech therapist.</p>
+  <textarea id="rText" hidden aria-label="Report text"></textarea>
+  <div class="acts"><button class="btn bad" id="rClear">Clear counts</button><button class="btn" id="rCopy">Copy report</button><button class="btn pri" data-close>Close</button></div>
+</div></div>
+
+<div class="dlg" id="askDlg" role="dialog" aria-modal="true" aria-labelledby="aq"><div class="card">
+  <h2 id="aq"></h2><p class="hint" id="atext"></p>
+  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn bad" id="aYes">Yes</button></div>
+</div></div>
+
+<div id="toast" role="status"></div>
+
+<script>
+{
+const KEY='myvoiceboard.v1';
+const COLS={y:'People',g:'Actions',b:'Describing',o:'Things',p:'Social',v:'Places',r:'Stop / help',w:'Other'};
+const GRIDS=[[2,1],[2,2],[3,2],[4,2],[3,3],[4,3],[5,3],[5,4],[6,4],[8,5]];
+const EMOJI='😀 😢 😠 😨 😴 🤒 🤕 😋 🥱 🤗 👍 👎 ✋ 👋 🙏 🛑 🆘 ❤️ ⭐ ✅ ❌ ❓ 🍎 🍌 🍇 🍓 🥕 🍕 🍔 🌭 🍟 🥪 🍝 🍗 🥛 🧃 💧 🍪 🍦 🥣 🧸 ⚽ 🏀 🎨 🧩 📚 🎵 📺 📱 🎮 🛝 🚲 🛁 🚽 🪥 🛏️ 👕 👟 🧥 🏠 🏫 🚌 🚗 🌳 🏥 🛒 👩 👨 👧 👦 👶 👵 👴 👩‍🏫 🐶 🐱 ☀️ 🌧️ ⏰ ✏️ ✂️ 🎒 💊 🩹 🧻 🔊 🔇 ⬆️ ⬇️ ➡️ 🔁'.split(' ');
+
+const T=(label,pic,c,say,link)=>({id:uid(),label,pic,c,say:say||'',img:'',link:link||''});
+function uid(){return Math.random().toString(36).slice(2,9)}
+
+function starter(){
+  const p=(id,name,tiles,hide)=>({id,name,tiles,hide:!!hide});
+  const pages=[
+   p('talk','Talk',[T('I want','🤲','g','I want','want'),T('I need','🙋','g','I need','need'),T('I have to','👉','g','I have to','have'),T('I feel','💗','b','I feel','feel'),
+     T('I am','🧒','y','I am','am'),T('I like','👍','g','I like','like'),T('I don\'t like','👎','g','I don\'t like','dislike'),T('Can I','❓','g','can I','can'),
+     T('yes','✅','p'),T('no','❌','p'),T('help','🆘','r','help me please'),T('stop','🛑','r')]),
+   p('quick','Quick',[T('I\'m happy','😀','b','I\'m happy'),T('I\'m sad','😢','b','I\'m sad'),T('I don\'t feel good','🤢','r','I don\'t feel good'),T('I\'m hurt','🤕','r','I\'m hurt'),
+     T('I have to go potty','🚽','o','I have to go potty'),T('I\'m hungry','😋','b','I\'m hungry'),T('I\'m thirsty','💧','b','I\'m thirsty'),T('I need a break','🧸','g','I need a break'),
+     T('I\'m all done','🏁','p','I\'m all done'),T('I want more','➕','g','I want more'),T('I don\'t know','🤷','p','I don\'t know'),T('too loud','🔇','r','it\'s too loud'),
+     T('I\'m scared','😨','b','I\'m scared'),T('I\'m mad','😠','b','I\'m mad'),T('I\'m tired','😴','b','I\'m tired'),T('I need space','🫷','r','I need space please'),
+     T('my tummy hurts','🤰','r','my tummy hurts'),T('my head hurts','🤯','r','my head hurts'),T('I love you','❤️','p','I love you'),T('look at me','👀','p','look at me')]),
+   p('want','I want',[T('snack','🥨','o'),T('drink','🥛','o'),T('water','💧','o'),T('juice','🧃','o'),T('milk','🥛','o'),T('apple','🍎','o'),T('banana','🍌','o'),T('cracker','🍪','o'),
+     T('more','➕','b'),T('a turn','🙋','p'),T('a hug','🤗','g'),T('to go outside','🌳','v'),T('ball','⚽','o'),T('book','📚','o'),T('tablet','📱','o'),T('music','🎵','o'),T('toy','🧸','o'),T('mom','👩','y'),T('to go home','🏠','v'),T('to be alone','🫷','b')],1),
+   p('need','I need',[T('help','🆘','r'),T('a break','🧸','g'),T('the bathroom','🚽','o'),T('a drink','💧','o'),T('quiet','🔇','b'),T('a hug','🤗','g'),
+     T('my mom','👩','y'),T('my dad','👨','y'),T('my teacher','👩‍🏫','y'),T('more time','⏰','b'),T('space','🫷','b'),T('a tissue','🤧','o')],1),
+   p('have','I have to',[T('go potty','🚽','o'),T('pee','💦','o'),T('poop','🧻','o'),T('wash my hands','🧼','g'),T('throw up','🤮','r'),T('blow my nose','🤧','g'),
+     T('move','🏃','g'),T('sit down','🪑','g'),T('go home','🏠','v')],1),
+   p('feel','I feel',[T('happy','😀','b'),T('sad','😢','b'),T('mad','😠','b'),T('scared','😨','b'),T('sick','🤒','b'),T('tired','😴','b'),
+     T('silly','🤪','b'),T('excited','🤩','b'),T('calm','😌','b'),T('worried','😟','b'),T('frustrated','😤','b'),T('lonely','🥺','b')],1),
+   p('am','I am',[T('hungry','😋','b'),T('thirsty','💧','b'),T('tired','😴','b'),T('hurt','🤕','r'),T('sick','🤒','b'),T('all done','🏁','p'),
+     T('cold','🥶','b'),T('hot','🥵','b'),T('ready','✅','p'),T('okay','👌','p'),T('bored','🥱','b'),T('sorry','😔','p')],1),
+   p('like','I like',[T('this','👇','b'),T('you','🫵','y'),T('blocks','🧱','o'),T('music','🎵','o'),T('drawing','🎨','g'),T('outside','🌳','v'),
+     T('swings','🛝','o'),T('bubbles','🫧','o'),T('puzzles','🧩','o'),T('cars','🚗','o'),T('books','📚','o'),T('dancing','💃','g')],1),
+   p('dislike','I don\'t like',[T('this','👇','b'),T('that','👉','b'),T('loud noises','🔊','r'),T('this food','🍽️','o'),T('being touched','✋','r'),T('waiting','⏳','b'),
+     T('this game','🎲','o'),T('it','🚫','b'),T('when you yell','📢','r')],1),
+   p('can','Can I',[T('play','🧸','g','play?'),T('have a turn','🙋','p','have a turn?'),T('go outside','🌳','v','go outside?'),T('have a snack','🥨','o','have a snack?'),
+     T('go potty','🚽','o','go potty?'),T('have a break','🧸','g','have a break?'),T('have a hug','🤗','g','have a hug?'),T('have water','💧','o','have water?'),
+     T('sit here','🪑','g','sit here?'),T('go home','🏠','v','go home?'),T('watch','📺','o','watch?'),T('try','👐','g','try?')],1),
+   {id:'day',name:'My day',kind:'schedule',hide:false,tiles:[T('school','🏫','v','first, school'),T('circle time','⭕','p'),T('work','✏️','g','work time'),T('snack','🥨','o','snack time'),T('play','🧸','g','play time'),T('lunch','🥪','o','lunch time'),T('outside','🌳','v','outside time'),T('go home','🚌','v','time to go home')]},
+   {id:'ft',name:'First / Then',kind:'schedule',hide:false,tiles:[T('work','✏️','g','first work'),T('play','🧸','g','then play')]},
+   p('people','People',[T('hello','👋','p'),T('bye bye','👋','p'),T('please','🙏','p'),T('thank you','💛','p'),T('sorry','😔','p','I\'m sorry'),T('my turn','🙋','p'),
+     T('your turn','👉','p'),T('mom','👩','y'),T('dad','👨','y'),T('teacher','👩‍🏫','y'),T('friend','🧒','y'),T('wait','✋','r','wait please')])
+  ];
+  return {v:2,saved:0,cur:'talk',set:{cols:4,rows:3,voice:'',rate:.9,pitch:1,strip:true,labels:true,delay:400,back:true,scan:0},pages};
+}
+
+/* ---------- children (each child has their own board) ---------- */
+let ALL;try{ALL=JSON.parse(localStorage.getItem(KEY+'.kids'))}catch(e){}
+if(!ALL||!Array.isArray(ALL.kids)||!ALL.kids.length)ALL={saved:0,cur:'k1',kids:[{id:'k1',name:'Child 1'}]};
+const bkey=id=>id==='k1'?KEY:KEY+'.'+id;
+const fix=b=>{b.set={...starter().set,...b.set};b.log=b.log||{};return b};
+function loadBoard(id){let b=null;try{b=JSON.parse(localStorage.getItem(bkey(id)))}catch(e){}
+  return fix(b&&Array.isArray(b.pages)&&b.pages.length&&b.saved?b:starter())}
+let S=loadBoard(ALL.cur);
+let sent=[],pg=0,editing=false,lastTap=0,lastId='',from=null,done=new Set();
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const page=()=>S.pages.find(p=>p.id===S.cur)||S.pages[0];
+const kid=()=>ALL.kids.find(k=>k.id===ALL.cur)||ALL.kids[0];
+const imgSrc=t=>t.img?(t.img.startsWith('data:')?t.img:'/_blob/'+encodeURIComponent(t.img)):'';
+const face=t=>(imgSrc(t)?`<img src="${esc(imgSrc(t))}" alt="">`:`<span class="p" aria-hidden="true">${esc(t.pic||'')}</span>`);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ---------- saving ---------- */
+let db=null,uidv=null,syncT=0;
+const dpath=id=>'data/users/'+uidv+'/'+(id==='k1'?'board':'board_'+id);
+function store(){try{localStorage.setItem(bkey(ALL.cur),JSON.stringify(S))}catch(e){}}
+function save(){S.saved=Date.now();store();clearTimeout(syncT);syncT=setTimeout(push,1200)}
+function saveKids(){ALL.saved=Date.now();try{localStorage.setItem(KEY+'.kids',JSON.stringify(ALL))}catch(e){}
+  if(db)db.doc('data/users/'+uidv+'/kids').set({json:JSON.stringify(ALL)}).catch(()=>{})}
+async function push(){if(!db)return;try{await db.doc(dpath(ALL.cur)).set({json:JSON.stringify(S)});setSync('Saved to your Claude account and on this device.')}catch(e){setSync('Saved on this device. Could not reach your Claude account just now.')}}
+async function pull(){if(!db)return;try{const id=ALL.cur,snap=await db.doc(dpath(id)).get();if(id!==ALL.cur)return;
+  if(snap.exists){const r=JSON.parse(snap.data().json||'null');if(r&&Array.isArray(r.pages)&&(r.saved||0)>(S.saved||0)){S=fix(r);store();render()}else if((S.saved||0)>(r?.saved||0))push()}
+  else if(S.saved)push()}catch(e){}}
+function setSync(t){$('sync').textContent=t}
+
+/* ---------- recorded voices (kept on this device) ---------- */
+let idb=null;const urls={};
+function idbOpen(){if(idb)return idb;idb=new Promise((res,rej)=>{try{const r=indexedDB.open('voiceboard',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return idb}
+async function recPut(id,blob){const d=await idbOpen();return new Promise((res,rej)=>{const tx=d.transaction('rec','readwrite');tx.objectStore('rec').put(blob,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+async function recGet(id){if(urls[id])return urls[id];const d=await idbOpen();return new Promise(res=>{const q=d.transaction('rec').objectStore('rec').get(id);q.onsuccess=()=>{res(q.result?(urls[id]=URL.createObjectURL(q.result)):null)};q.onerror=()=>res(null)})}
+let player=null;
+async function playRec(id,fallback){try{const u=await recGet(id);if(!u)throw 0;synth&&synth.cancel();if(player)player.pause();player=new Audio(u);await player.play()}catch(e){speak(fallback)}}
+
+/* ---------- speech ---------- */
+const synth=window.speechSynthesis;
+function voices(){try{return synth?synth.getVoices():[]}catch(e){return[]}}
+function speak(text){if(!synth||!text)return;try{synth.cancel();if(player)player.pause();const u=new SpeechSynthesisUtterance(text);
+  const v=voices().find(v=>v.voiceURI===S.set.voice);if(v)u.voice=v;u.rate=+S.set.rate||.9;u.pitch=+S.set.pitch||1;synth.speak(u)}catch(e){}}
+const sayTile=t=>t.rec?playRec(t.rec,t.say||t.label):speak(t.say||t.label);
+
+/* ---------- drawing ---------- */
+function render(){
+  document.body.classList.toggle('editing',editing);
+  document.body.classList.toggle('nostrip',!S.set.strip);
+  const cp=page(),shown=S.pages.filter(p=>editing||!p.hide||p.id===cp.id);
+  const home=(S.pages.find(p=>p.id===from)||S.pages.find(p=>!p.hide)||S.pages[0]).id;
+  $('tabs').innerHTML=(!editing&&cp.hide?`<button data-p="${esc(home)}" class="bk">◀ Back</button>`:'')+shown.map(p=>`<button data-p="${esc(p.id)}" class="${p.id===cp.id?'on':''}">${esc(p.name)}${editing&&p.hide?' (hidden)':''}</button>`).join('');
+  $('who').textContent=ALL.kids.length>1?'Board: '+kid().name:'';
+  const g=$('grid');
+  if(cp.kind==='schedule'){drawSchedule(cp,g);$('pager').classList.remove('show');drawStrip();scanReset();return}
+  g.className='';
+  const cols=S.set.cols,rows=S.set.rows,per=cols*rows;
+  const vis=editing?cp.tiles:cp.tiles;
+  const list=editing?[...vis,{add:1}]:vis;
+  const pages=Math.max(1,Math.ceil(list.length/per));if(pg>=pages)pg=pages-1;
+  g.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;g.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;
+  const slice=list.slice(pg*per,pg*per+per);
+  let h=slice.map(t=>t.add?`<button class="tile add" data-add="1"><span class="p">＋</span><span class="l">Add button</span></button>`:
+    (t.off&&!editing)?'<div class="tile empty" aria-hidden="true"></div>':
+    `<button class="tile c-${esc(t.c||'w')}${t.link?' go':''}${t.off?' off':''}" data-t="${esc(t.id)}" aria-label="${esc(t.label)}">${face(t)}${S.set.labels||!(t.pic||t.img)?`<span class="l">${esc(t.label)}</span>`:''}${t.rec?'<span class="mic" aria-hidden="true">●</span>':''}</button>`).join('');
+  for(let i=slice.length;i<per;i++)h+='<div class="tile empty" aria-hidden="true"></div>';
+  g.innerHTML=h;
+  $('pager').classList.toggle('show',pages>1);$('pnum').textContent=`${pg+1} of ${pages}`;
+  $('prev').disabled=pg===0;$('next').disabled=pg>=pages-1;
+  drawStrip();scanReset();
+}
+function drawSchedule(P,g){
+  g.className='sched';g.style.gridTemplateColumns='';g.style.gridTemplateRows='';
+  const ft=P.tiles.length===2&&!editing;
+  const items=P.tiles.filter(t=>editing||!t.off);
+  g.innerHTML=`<div class="srow${ft?' ft':''}">`+items.map((t,i)=>`<button class="tile step c-${esc(t.c||'w')}${done.has(t.id)?' done':''}${t.off?' off':''}" data-t="${esc(t.id)}" aria-label="${esc(t.label)}">
+    <span class="n">${ft?(i?'Then':'First'):i+1}</span>${face(t)}<span class="l">${esc(t.label)}</span></button>`).join('')+
+    (editing?`<button class="tile add step" data-add="1"><span class="p">＋</span><span class="l">Add step</span></button>`:'')+`</div>`+
+    (editing?'':`<div class="row sbar"><button class="btn" id="sAgain">Start again</button><span class="hint">Tap a picture when it is finished.</span></div>`);
+  const a=$('sAgain');if(a)a.onclick=()=>{done.clear();render()};
+}
+function drawStrip(){$('strip').innerHTML=sent.map(t=>`<span class="chip c-${esc(t.c||'w')}">${imgSrc(t)?`<img src="${esc(imgSrc(t))}" alt="">`:`<span class="p">${esc(t.pic||'')}</span>`}<span>${esc(t.label)}</span></span>`).join('');
+  $('strip').scrollLeft=1e6}
+
+/* ---------- taps ---------- */
+function logTap(t){const d=today(),L=S.log;(L[d]=L[d]||{})[t.label]=(L[d][t.label]||0)+1;
+  const ks=Object.keys(L).sort();while(ks.length>90)delete L[ks.shift()];S.saved=Date.now();store();clearTimeout(syncT);syncT=setTimeout(push,5000)}
+$('grid').addEventListener('click',e=>{
+  const b=e.target.closest('[data-t],[data-add]');if(!b)return;
+  if(editing){if(b.dataset.add)openTile(null);else openTile(b.dataset.t);return}
+  const P=page(),t=P.tiles.find(x=>x.id===b.dataset.t);if(!t)return;
+  const now=Date.now();if(t.id===lastId&&now-lastTap<(+S.set.delay||0))return;lastTap=now;lastId=t.id;
+  b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),150);
+  sayTile(t);logTap(t);
+  if(P.kind==='schedule'){done.has(t.id)?done.delete(t.id):done.add(t.id);render();return}
+  if(S.set.strip){sent.push({label:t.say||t.label,pic:t.pic,img:t.img,c:t.c});drawStrip()}
+  if(t.link&&S.pages.some(p=>p.id===t.link)){from=S.cur;S.cur=t.link;pg=0;setTimeout(render,120)}
+  else if(from&&S.set.back!==false){const f=from;from=null;setTimeout(()=>{S.cur=f;pg=0;render()},700)}
+});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;from=null;S.cur=b.dataset.p;pg=0;render();store()});
+$('prev').onclick=()=>{pg--;render()};$('next').onclick=()=>{pg++;render()};
+$('say').onclick=()=>speak(sent.map(t=>t.label).join(' '));
+$('back').onclick=()=>{sent.pop();drawStrip()};
+$('clear').onclick=()=>{sent=[];drawStrip()};
+
+/* ---------- switch scanning: tap anywhere to choose the lit button ---------- */
+let scanI=-1,scanT=0;
+function scanTargets(){return[...document.querySelectorAll('#tabs .bk,#grid [data-t],#pager.show button:not(:disabled),header #say')]}
+function scanReset(){clearInterval(scanT);document.querySelectorAll('.scan').forEach(x=>x.classList.remove('scan'));scanI=-1;
+  if(!(+S.set.scan)||editing)return;scanT=setInterval(()=>{if(document.querySelector('.dlg.open'))return;const xs=scanTargets();if(!xs.length)return;
+    document.querySelectorAll('.scan').forEach(x=>x.classList.remove('scan'));scanI=(scanI+1)%xs.length;xs[scanI].classList.add('scan')},+S.set.scan)}
+document.addEventListener('pointerdown',e=>{if(!(+S.set.scan)||editing||document.querySelector('.dlg.open')||e.target.closest('#lock'))return;
+  e.preventDefault();e.stopPropagation();const x=document.querySelector('.scan');if(x)x.click()},true);
+document.addEventListener('click',e=>{if(+S.set.scan&&!editing&&e.isTrusted&&!document.querySelector('.dlg.open')&&!e.target.closest('#lock')){e.preventDefault();e.stopPropagation()}},true);
+
+/* ---------- grown-up lock: hold 2 s, then a sum ---------- */
+let holdT=0;const L=$('lock');
+const hs=e=>{e.preventDefault();L.classList.add('hold');holdT=setTimeout(()=>{L.classList.remove('hold');openGate()},2000)};
+const he=()=>{clearTimeout(holdT);L.classList.remove('hold')};
+L.addEventListener('pointerdown',hs);['pointerup','pointerleave','pointercancel'].forEach(x=>L.addEventListener(x,he));
+L.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGate()}});
+L.addEventListener('contextmenu',e=>e.preventDefault());
+let want='',typed='';
+function openGate(){if(editing){editing=false;render();return}
+  const a=6+Math.floor(Math.random()*7),b=4+Math.floor(Math.random()*8);want=String(a+b);typed='';
+  $('gtext').textContent=`To change the board, type the answer: ${a} + ${b}`;$('ans').textContent='';open('gate')}
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('pad').addEventListener('click',e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;
+  if(k==='⌫')typed=typed.slice(0,-1);else if(k==='OK'){if(typed===want){close('gate');editing=true;render();toast('Grown-up mode is on')}else{typed='';toast('Not quite. Try again.')}}else if(typed.length<3)typed+=k;
+  $('ans').textContent=typed});
+
+/* ---------- dialogs ---------- */
+function open(id){$(id).classList.add('open')}
+function close(id){$(id).classList.remove('open')}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{b.closest('.dlg').classList.remove('open');stopRec()});
+let toastT;function toast(t){const x=$('toast');x.textContent=t;x.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('show'),1800)}
+let askFn=null;function ask(q,t,yes,fn){$('aq').textContent=q;$('atext').textContent=t;$('aYes').textContent=yes;askFn=fn;open('askDlg')}
+$('aYes').onclick=()=>{close('askDlg');askFn&&askFn()};
+
+/* ---------- edit a button ---------- */
+let ed=null,edId=null;
+$('emo').innerHTML=EMOJI.map(e=>`<button data-e="${e}" aria-label="picture ${e}">${e}</button>`).join('');
+$('tCols').innerHTML=Object.entries(COLS).map(([k,n])=>`<button class="sw c-${k}" data-c="${k}" aria-label="${n}" title="${n}"></button>`).join('');
+function openTile(id){
+  const t=id?page().tiles.find(x=>x.id===id):T('','⭐','w');
+  edId=id;ed={...t};
+  $('tt').textContent=id?'Change button':'New button';
+  $('tLabel').value=ed.label;$('tSay').value=ed.say;$('tPic').value=ed.pic;$('tOff').checked=!!ed.off;
+  $('tLink').innerHTML='<option value="">No, stay here</option>'+S.pages.filter(p=>p.id!==S.cur).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  $('tLink').value=ed.link||'';$('tLinkRow').hidden=page().kind==='schedule';
+  ['tDel','tLeft','tRight'].forEach(b=>$(b).hidden=!id);
+  $('tRec').hidden=!canRec;$('tAudio').hidden=canRec;
+  prev();open('tileDlg');setTimeout(()=>$('tLabel').focus(),50)}
+function prev(){ed.label=$('tLabel').value;ed.say=$('tSay').value;ed.pic=$('tPic').value;
+  const p=$('tprev');p.className='tile c-'+(ed.c||'w');p.innerHTML=face(ed)+`<span class="l">${esc(ed.label||'…')}</span>`;
+  document.querySelectorAll('#tCols .sw').forEach(s=>s.classList.toggle('on',s.dataset.c===ed.c));$('tNoPhoto').hidden=!ed.img;
+  $('recState').textContent=ed.rec?'Uses a recorded voice.':'Uses the device voice.';$('tPlay').hidden=!ed.rec;$('tNoRec').hidden=!ed.rec}
+['tLabel','tSay','tPic'].forEach(i=>$(i).addEventListener('input',prev));
+$('emo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;$('tPic').value=b.dataset.e;ed.img='';prev()});
+$('tCols').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;ed.c=b.dataset.c;prev()});
+$('tTest').onclick=()=>speak($('tSay').value||$('tLabel').value);
+$('tPhoto').onclick=()=>$('tFile').click();
+$('tNoPhoto').onclick=()=>{ed.img='';prev()};
+$('tFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{toast('Adding photo…');const blob=await shrink(f,480);
+    let assets=null;try{assets=await Promise.race([window.claude?.use?.('assets'),new Promise(r=>setTimeout(()=>r(null),4000))])}catch(x){}
+    if(assets){try{const a=await assets.upload(blob);ed.img=a.id;prev();toast('Photo added');return}catch(x){}}
+    ed.img=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});prev();toast('Photo added')
+  }catch(x){toast('That photo could not be used')}};
+function shrink(f,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.82)};im.onerror=rej;im.src=u})}
+/* record a real voice */
+const canRec=!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
+let rec=null,recStream=null;
+async function startRec(){try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});const chunks=[];rec=new MediaRecorder(recStream);
+  rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=async()=>{recStream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:rec.mimeType||'audio/mp4'});
+    const id='r'+uid();try{await recPut(id,blob);ed.rec=id;prev();toast('Voice saved')}catch(e){toast('Could not save the recording')}rec=null;$('tRec').textContent='Record a voice'};
+  rec.start();$('tRec').textContent='Stop recording';$('recState').textContent='Recording… say the word now.'}
+  catch(e){toast('The microphone is not available here. Choose a sound file instead.');$('tAudio').hidden=false;$('tRec').hidden=true}}
+function stopRec(){if(rec&&rec.state==='recording')rec.stop()}
+$('tRec').onclick=()=>rec?stopRec():startRec();
+$('tAudio').onclick=()=>$('tAFile').click();
+$('tAFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>3e6){toast('That sound is too long');return}
+  const id='r'+uid();try{await recPut(id,f);ed.rec=id;prev();toast('Sound added')}catch(x){toast('Could not use that sound')}};
+$('tPlay').onclick=()=>playRec(ed.rec,ed.label);
+$('tNoRec').onclick=()=>{ed.rec='';prev()};
+$('tSave').onclick=()=>{stopRec();prev();ed.label=ed.label.trim();if(!ed.label){toast('Type a word first');return}
+  ed.link=$('tLink').value;ed.off=$('tOff').checked;const P=page();
+  if(edId){const i=P.tiles.findIndex(x=>x.id===edId);P.tiles[i]=ed}else P.tiles.push(ed);
+  close('tileDlg');save();render()};
+function move(d){const P=page(),i=P.tiles.findIndex(x=>x.id===edId),j=i+d;if(i<0||j<0||j>=P.tiles.length)return;[P.tiles[i],P.tiles[j]]=[P.tiles[j],P.tiles[i]];save();render();toast(d<0?'Moved earlier':'Moved later')}
+$('tLeft').onclick=()=>move(-1);$('tRight').onclick=()=>move(1);
+$('tDel').onclick=()=>ask('Delete this button?',`“${ed.label}” will be removed from this page.`,'Delete',()=>{const P=page();P.tiles=P.tiles.filter(x=>x.id!==edId);close('tileDlg');save();render()});
+
+/* ---------- pages ---------- */
+$('pgEdit').onclick=()=>{$('pName').value=page().name;$('pTab').checked=!page().hide;$('pSched').checked=page().kind==='schedule';$('pt').textContent='Change page';$('pDel').hidden=S.pages.length<2;open('pageDlg')};
+$('addPage').onclick=()=>{const p={id:uid(),name:'New page',tiles:[]};S.pages.push(p);S.cur=p.id;pg=0;save();render();$('pgEdit').onclick()};
+$('pSave').onclick=()=>{const n=$('pName').value.trim(),P=page();if(n)P.name=n;P.hide=!$('pTab').checked;P.kind=$('pSched').checked?'schedule':'';close('pageDlg');save();render()};
+function movePage(d){const i=S.pages.findIndex(p=>p.id===S.cur),j=i+d;if(j<0||j>=S.pages.length)return;[S.pages[i],S.pages[j]]=[S.pages[j],S.pages[i]];save();render()}
+$('pLeft').onclick=()=>movePage(-1);$('pRight').onclick=()=>movePage(1);
+$('pDel').onclick=()=>ask('Delete this page?',`“${page().name}” and all its buttons will be removed.`,'Delete page',()=>{const id=S.cur;S.pages=S.pages.filter(p=>p.id!==id);S.pages.forEach(p=>p.tiles.forEach(t=>{if(t.link===id)t.link=''}));S.cur=S.pages[0].id;close('pageDlg');save();render()});
+$('done').onclick=()=>{editing=false;render();toast('Board is locked')};
+
+/* ---------- word report ---------- */
+function report(){const L=S.log||{},days=Object.keys(L).sort(),d7=days.slice(-7);
+  const sum=ds=>{const m={};ds.forEach(d=>Object.entries(L[d]).forEach(([w,n])=>m[w]=(m[w]||0)+n));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const week=sum(d7),all=sum(days),max=week[0]?.[1]||1,total=week.reduce((a,b)=>a+b[1],0);
+  $('rSum').textContent=week.length?`${total} taps and ${week.length} different words in the last 7 days of use.`:'No words used yet. Words show up here as the child taps them.';
+  $('rWeek').innerHTML=week.slice(0,15).map(([w,n])=>`<div class="bar"><span>${esc(w)}</span><i style="width:${Math.max(4,n/max*100)}%"></i><b>${n}</b></div>`).join('');
+  const dmax=Math.max(1,...d7.map(d=>Object.values(L[d]).reduce((a,b)=>a+b,0)));
+  $('rDays').innerHTML=d7.map(d=>{const n=Object.values(L[d]).reduce((a,b)=>a+b,0);return`<div class="bar"><span>${esc(d.slice(5))}</span><i style="width:${Math.max(4,n/dmax*100)}%"></i><b>${n}</b></div>`}).join('');
+  const used=new Set(all.map(x=>x[0])),never=[];S.pages.forEach(p=>p.tiles.forEach(t=>{if(!used.has(t.label)&&!never.includes(t.label))never.push(t.label)}));
+  $('rNever').textContent=never.length?never.slice(0,40).join(', '):'Every word has been used.';
+  $('rText').value=`Words used by ${kid().name}, last 7 days:\n`+week.map(([w,n])=>`${w}: ${n}`).join('\n')+`\n\nAll time:\n`+all.map(([w,n])=>`${w}: ${n}`).join('\n');
+  open('repDlg')}
+$('report').onclick=report;
+$('rCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('rText').value);toast('Report copied')}catch(e){$('rText').hidden=false;$('rText').select();toast('Select all and copy this text')}};
+$('rClear').onclick=()=>ask('Clear the word report?','The counts for this child go back to zero.','Clear',()=>{S.log={};save();report()});
+
+/* ---------- settings ---------- */
+$('sGrid').innerHTML=GRIDS.map(([c,r],i)=>`<option value="${i}">${c*r} buttons (${c} across, ${r} down)</option>`).join('');
+function fillVoices(){const vs=voices(),sel=$('sVoice');
+  sel.innerHTML='<option value="">Device default voice</option>'+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');sel.value=S.set.voice||''}
+if(synth)synth.onvoiceschanged=fillVoices;
+function fillKids(){$('sKid').innerHTML=ALL.kids.map(k=>`<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('');$('sKid').value=ALL.cur;$('kDel').hidden=ALL.kids.length<2}
+function openSettings(){const s=S.set;fillVoices();fillKids();$('sGrid').value=GRIDS.findIndex(([c,r])=>c===s.cols&&r===s.rows);
+  $('sRate').value=s.rate;$('sPitch').value=s.pitch;$('sStrip').checked=s.strip;$('sLabels').checked=s.labels;$('sBack').checked=s.back!==false;$('sDelay').value=s.delay;$('sScan').value=s.scan||0;$('bBox').hidden=true;
+  if(!synth)setSync('This browser cannot speak. Open the board in Safari (iPad) or Chrome (Android).');open('setDlg')}
+$('settings').onclick=openSettings;
+const setv=()=>{const s=S.set,g=GRIDS[+$('sGrid').value]||[4,3];s.cols=g[0];s.rows=g[1];s.voice=$('sVoice').value;s.rate=+$('sRate').value;s.pitch=+$('sPitch').value;
+  s.strip=$('sStrip').checked;s.labels=$('sLabels').checked;s.back=$('sBack').checked;s.delay=+$('sDelay').value;s.scan=+$('sScan').value;save();render()};
+['sGrid','sVoice','sRate','sPitch','sStrip','sLabels','sBack','sDelay','sScan'].forEach(i=>$(i).addEventListener('change',setv));
+$('sTest').onclick=()=>speak('Hello! This is my voice.');
+function switchKid(id){ALL.cur=id;saveKids();S=loadBoard(id);sent=[];pg=0;from=null;done.clear();render();openSettings();pull()}
+$('sKid').addEventListener('change',()=>switchKid($('sKid').value));
+$('kAdd').onclick=()=>{const k={id:'k'+uid(),name:'Child '+(ALL.kids.length+1)};ALL.kids.push(k);switchKid(k.id);toast('New board made. Rename it below.')};
+$('kName').onclick=()=>{$('kBox').hidden=false;$('kText').value=kid().name;$('kText').focus()};
+$('kOk').onclick=()=>{const n=$('kText').value.trim();if(n){kid().name=n;saveKids();fillKids();render()}$('kBox').hidden=true};
+$('kDel').onclick=()=>ask('Delete this child’s board?',`${kid().name}’s board and word report will be removed from this device.`,'Delete',()=>{const id=ALL.cur;try{localStorage.removeItem(bkey(id))}catch(e){}
+  ALL.kids=ALL.kids.filter(k=>k.id!==id);switchKid(ALL.kids[0].id)});
+$('bCopy').onclick=async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Backup copied. Paste it into Notes.')}catch(e){$('bBox').hidden=false;$('bText').value=t;$('bText').select();toast('Select all and copy this text')}};
+$('bShow').onclick=()=>{$('bBox').hidden=false;$('bText').value='';$('bText').focus()};
+$('bLoad').onclick=()=>{try{const n=JSON.parse($('bText').value);if(!Array.isArray(n.pages)||!n.pages.length)throw 0;S=fix(n);pg=0;save();render();close('setDlg');toast('Backup loaded')}catch(e){toast('That backup text did not work')}};
+$('bReset').onclick=()=>ask('Start over?','This puts back the starting pages for this child and removes your changes.','Start over',()=>{const log=S.log;S=fix(starter());S.log=log;pg=0;save();render();close('setDlg');toast('Board reset')});
+
+render();
+
+/* keep boards in the person's Claude account when available */
+(async()=>{try{const user=await window.claude?.use?.('user'),d=await window.claude?.use?.('db');if(!user||!d)return;
+  uidv=await user.id();if(!uidv)return;db=d;
+  try{const ks=await db.doc('data/users/'+uidv+'/kids').get();if(ks.exists){const r=JSON.parse(ks.data().json||'null');
+    if(r&&Array.isArray(r.kids)&&r.kids.length&&(r.saved||0)>(ALL.saved||0)){const keep=ALL.cur;ALL=r;if(r.kids.some(k=>k.id===keep))ALL.cur=keep;try{localStorage.setItem(KEY+'.kids',JSON.stringify(ALL))}catch(e){}if(ALL.cur!==keep)S=loadBoard(ALL.cur)}
+    else if((ALL.saved||0)>(r?.saved||0))saveKids()}else if(ALL.saved)saveKids()}catch(e){}
+  await pull();
+  setSync('Boards are saved to your Claude account and on this device.')}catch(e){}})();
+}
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
