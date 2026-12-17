@@ -126,9 +126,9 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 .bar{display:grid;grid-template-columns:minmax(0,9em) 1fr 3em;gap:8px;align-items:center;margin:4px 0}
 .bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{display:block;height:18px;border-radius:6px;background:var(--bar)}.bar b{text-align:end}
 @media(max-width:600px){.hb{width:58px;font-size:12px}#say{width:70px}#strip{min-height:64px}.chip{height:54px;min-width:48px}}
-.vp{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
-.vp button{min-height:96px;border-radius:14px;border:3px solid var(--line);background:var(--panel);display:grid;place-items:center;gap:2px;font-weight:700;padding:8px}
-.vp button span{font-size:40px;line-height:1}.vp button.on{border-color:var(--bar);box-shadow:0 0 0 3px var(--acc)}
+.vp{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.vp button{min-height:88px;line-height:1.15;border-radius:14px;border:3px solid var(--line);background:var(--panel);display:grid;place-items:center;gap:2px;font-weight:700;padding:8px}
+.vp button span{font-size:34px;line-height:1}.vp button small{display:block;font-weight:600;font-size:12px;color:var(--muted)}.vp button.on{border-color:var(--bar);box-shadow:0 0 0 3px var(--acc)}
 #mbar{display:none;background:#1d6e8a;color:#fff;padding:8px 10px calc(8px + var(--safe-b));gap:8px;align-items:center}
 .modeling #mbar{display:flex}#mbar b{margin-right:auto}#mbar button{min-height:48px;padding:0 16px;border-radius:12px;background:#fff;color:#1b1424;font-weight:700}
 .tile.model{box-shadow:0 0 0 6px #1d6e8a}
@@ -699,13 +699,27 @@ $('rClear').onclick=()=>ask('Clear the word report?','The counts for this child 
 $('sGrid').innerHTML=GRIDS.map(([c,r],i)=>`<option value="${i}">${c*r} buttons (${c} across, ${r} down)</option>`).join('');
 const FEM=/female|samantha|zira|karen|moira|tessa|victoria|fiona|serena|allison|ava|susan|kate|catherine|veena|hazel|aria|jenny|michelle|sonia|libby|nicky|salli|joanna|kimberly|ivy|google us english|google uk english female/i;
 const MAL=/(^|[^e])male|daniel|alex|david|mark|fred|aaron|arthur|gordon|rishi|oliver|tom|lee|guy|ryan|eric|thomas|james|google uk english male|matthew|joey|justin/i;
-const PRESETS=[{id:'girl',name:'Girl',pic:'👧',f:1,pitch:1.45,rate:1.05},{id:'boy',name:'Boy',pic:'👦',f:0,pitch:1.35,rate:1.05},{id:'woman',name:'Woman',pic:'👩',f:1,pitch:1.05,rate:1},{id:'man',name:'Man',pic:'👨',f:0,pitch:.95,rate:1}];
-function pickVoice(f){const vs=voices(),lang=(navigator.language||'en').slice(0,2).toLowerCase(),mine=vs.filter(v=>v.lang.toLowerCase().startsWith(lang)),pool=mine.length?mine:vs;
+const PRESETS=[
+ {id:'girl',name:'Girl',tag:'US',pic:'👧',f:1,pitch:1.45,rate:1.05,acc:'us'},
+ {id:'boy',name:'Boy',tag:'US',pic:'👦',f:0,pitch:1.35,rate:1.05,acc:'us'},
+ {id:'lgirl',name:'Little girl',tag:'slower',pic:'🎀',f:1,pitch:1.6,rate:.9,acc:'us'},
+ {id:'lboy',name:'Little boy',tag:'slower',pic:'🧢',f:0,pitch:1.5,rate:.9,acc:'us'},
+ {id:'ukgirl',name:'Girl',tag:'British',pic:'👧',f:1,pitch:1.45,rate:1.05,acc:'gb'},
+ {id:'ukboy',name:'Boy',tag:'British',pic:'👦',f:0,pitch:1.35,rate:1.05,acc:'gb'},
+ {id:'tgirl',name:'Teen girl',tag:'',pic:'👱‍♀️',f:1,pitch:1.2,rate:1.05,acc:'us'},
+ {id:'tboy',name:'Teen boy',tag:'',pic:'🧑',f:0,pitch:1.12,rate:1.05,acc:'us'},
+ {id:'woman',name:'Woman',tag:'',pic:'👩',f:1,pitch:1.05,rate:1,acc:'us'},
+ {id:'man',name:'Man',tag:'',pic:'👨',f:0,pitch:.95,rate:1,acc:'us'}];
+const GOOD=/enhanced|premium|natural|neural|siri|google/i;
+function pickVoice(f,acc){const vs=voices(),lang=(navigator.language||'en').slice(0,2).toLowerCase(),mine=vs.filter(v=>v.lang.toLowerCase().startsWith(lang)),pool=mine.length?mine:vs;
   const fem=pool.filter(v=>FEM.test(v.name)&&!/(^|[^e])male/i.test(v.name)),mal=pool.filter(v=>MAL.test(v.name)&&!FEM.test(v.name));
-  const list=f?fem:mal,best=list.find(v=>v.localService)||list[0];return best?best.voiceURI:''}
-function usePreset(id){const p=PRESETS.find(x=>x.id===id);if(!p)return;const s=S.set;s.preset=id;s.voice=pickVoice(p.f);s.pitch=p.pitch;s.rate=p.rate;save();
+  let list=f?fem:mal;if(!list.length)list=pool;
+  if(acc&&lang==='en'){const want=acc==='gb'?/en[-_]gb/i:/en[-_]us/i,a=list.filter(v=>want.test(v.lang)||(acc==='gb'&&/\buk\b|british/i.test(v.name)));if(a.length)list=a}
+  const score=v=>(v.localService?2:0)+(GOOD.test(v.name)?1:0);
+  const best=list.slice().sort((a,b)=>score(b)-score(a))[0];return best?best.voiceURI:''}
+function usePreset(id){const p=PRESETS.find(x=>x.id===id);if(!p)return;const s=S.set;s.preset=id;s.voice=pickVoice(p.f,p.acc);s.pitch=p.pitch;s.rate=p.rate;save();
   $('sVoice').value=s.voice;$('sRate').value=s.rate;$('sPitch').value=s.pitch;drawPresets();speak('Hi! This is my voice.')}
-function drawPresets(){$('vPick').innerHTML=PRESETS.map(p=>`<button data-v="${p.id}" class="${S.set.preset===p.id?'on':''}"><span aria-hidden="true">${p.pic}</span>${p.name}</button>`).join('')}
+function drawPresets(){$('vPick').innerHTML=PRESETS.map(p=>`<button data-v="${p.id}" class="${S.set.preset===p.id?'on':''}"><span aria-hidden="true">${p.pic}</span>${p.name}${p.tag?`<small>${p.tag}</small>`:''}</button>`).join('')}
 $('vPick').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)usePreset(b.dataset.v)});
 const THEMES=[{id:'purple',name:'Purple',bar:'#3b1f5c',acc:'#ffd23f'},{id:'blue',name:'Blue',bar:'#0d47a1',acc:'#ffd23f'},{id:'teal',name:'Teal',bar:'#00695c',acc:'#ffd23f'},{id:'green',name:'Green',bar:'#1b5e20',acc:'#ffeb3b'},
   {id:'red',name:'Red',bar:'#b71c1c',acc:'#ffd23f'},{id:'orange',name:'Orange',bar:'#d84315',acc:'#fff59d'},{id:'pink',name:'Pink',bar:'#ad1457',acc:'#fff176'},{id:'rainbow',name:'Rainbow',bar:'linear-gradient(90deg,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#8e24aa)',line:'#8e24aa',acc:'#ffd23f'},{id:'black',name:'Black',bar:'#000',line:'#5a4a70',acc:'#ffd23f',bg:'#000',dark:1}];
