@@ -198,7 +198,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <input type="text" id="tLabel" maxlength="40" autocomplete="off">
   <label for="tSay">What it says out loud (leave empty to say the word)</label>
   <div class="row"><input type="text" id="tSay" maxlength="200" autocomplete="off" style="flex:1"><button class="btn" id="tTest">Hear it</button></div>
-  <div id="tEsRow" hidden><label for="tEs">En español (optional: leave empty to use our translation)</label>
+  <div id="tEsRow" hidden><label for="tEs" id="tEsL">En español (optional: leave empty to use our translation)</label>
   <input type="text" id="tEs" maxlength="60" autocomplete="off" lang="es"></div>
   <label>Picture</label>
   <div class="row"><input type="text" id="tPic" maxlength="16" autocomplete="off" style="width:90px;font-size:28px;text-align:center" aria-label="Picture symbol">
@@ -327,6 +327,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 
 <div class="dlg" id="guideDlg" role="dialog" aria-modal="true" aria-labelledby="gdt"><div class="card">
   <h2 id="gdt">Help</h2>
+  <div id="guideEn">
   <label>Quick start: 3 things to know</label>
   <p class="hint"><b>Change a button:</b> tap it, change the word or picture, press Save.<br><b>Add a person or thing:</b> press 📷 Add photo, take the picture, type the name, press Save.<br><b>Finish:</b> press ✅ Done so the child can't change anything.</p>
   <label>1. Model, model, model</label>
@@ -334,13 +335,30 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <label>2. Keep buttons in the same place</label>
   <p class="hint">Children remember where words are, like letters on a keyboard. Hide a button instead of deleting or moving it. Add new words at the end.</p>
   <label>3. Make it theirs</label>
-  <p class="hint">Use "Add a photo button" for real people, places, toys and food. Real photos are easiest for young children.</p>
+  <p class="hint">Use "📷 Add photo" for real people, places, toys and food. Real photos are easiest for young children.</p>
   <label>4. Talking with pictures helps speech</label>
   <p class="hint">Research shows picture talking does not stop children from learning to speak. It often helps spoken words grow.</p>
   <label>5. Keep the child in the board (iPad)</label>
   <p class="hint">Settings, then Accessibility, then Guided Access: turn it on. Open the board and triple-click the side or Home button to lock the iPad to the board. On Android, use "App pinning" in Security settings.</p>
   <label>6. Track progress</label>
   <p class="hint">Open "📊 Report" for the most used words and new words. Copy it into notes for IEP meetings or the speech therapist.</p>
+  </div>
+  <div id="guideEs" hidden lang="es">
+  <label>Para empezar: 3 cosas</label>
+  <p class="hint"><b>Cambiar un botón:</b> tócalo, cambia la palabra o el dibujo y presiona Guardar.<br><b>Agregar una persona o cosa:</b> presiona 📷 Agregar foto, toma la foto, escribe el nombre y presiona Guardar.<br><b>Terminar:</b> presiona ✅ Listo para que el niño no pueda cambiar nada.</p>
+  <label>1. Modela, modela, modela</label>
+  <p class="hint">Los niños aprenden a hablar con dibujos igual que aprenden a hablar: mirándonos. Toca los botones mientras hablas ("¿<b>Quieres</b> <b>más</b>?"). Usa "🧑‍🏫 Modelar" para que tus toques no cuenten en el reporte. No esperes a que el niño lo haga bien y no le exijas tocar.</p>
+  <label>2. Deja los botones en el mismo lugar</label>
+  <p class="hint">Los niños recuerdan dónde están las palabras, como las letras de un teclado. Esconde un botón en vez de borrarlo o moverlo. Agrega palabras nuevas al final.</p>
+  <label>3. Hazlo suyo</label>
+  <p class="hint">Usa "📷 Agregar foto" para personas, lugares, juguetes y comida reales. Las fotos reales son lo más fácil para niños pequeños.</p>
+  <label>4. Hablar con dibujos ayuda al habla</label>
+  <p class="hint">Los estudios muestran que hablar con dibujos no impide que los niños aprendan a hablar. Muchas veces ayuda a que crezcan las palabras habladas.</p>
+  <label>5. Mantén al niño en el tablero (iPad)</label>
+  <p class="hint">Ajustes, luego Accesibilidad, luego Acceso guiado: actívalo. Abre el tablero y presiona tres veces el botón lateral o de inicio para bloquear el iPad en el tablero. En Android, usa "Fijar app" en los ajustes de Seguridad.</p>
+  <label>6. Sigue el progreso</label>
+  <p class="hint">Abre "📊 Reporte" para ver las palabras más usadas y las nuevas. Cópialo en tus notas para las juntas del IEP o para el terapeuta del habla.</p>
+  </div>
   <div class="acts"><button class="btn pri" data-close>Got it</button></div>
 </div></div>
 
@@ -565,9 +583,69 @@ function sayOf(t,pid){if(!isES())return t.say||t.label;if(t.es)return t.esSay||t
 const ui=s=>isES()&&UI_ES[s]?UI_ES[s]:s;
 const pname=p=>isES()?(p.esName||esOf(p.name)||p.name):p.name;
 
+/* grown-up screens in Spanish */
+const G_ES={
+"✏️ Tap any button to change it":"✏️ Toca un botón para cambiarlo","📷 Add photo":"📷 Agregar foto","📄 Pages":"📄 Páginas","🧑‍🏫 Model":"🧑‍🏫 Modelar","📊 Report":"📊 Reporte","⚙️ Settings":"⚙️ Ajustes","❓ Help":"❓ Ayuda","✅ Done":"✅ Listo",
+"Teacher modeling: point and say each word. These taps are not counted in the report.":"Modelado del maestro: señala y di cada palabra. Estos toques no cuentan en el reporte.","Stop modeling":"Dejar de modelar",
+"Grown-ups only":"Solo adultos","OK":"OK","Cancel":"Cancelar","Change button":"Cambiar botón","New button":"Botón nuevo","This is how the button will look.":"Así se verá el botón.","Word on the button":"Palabra en el botón",
+"What it says out loud (leave empty to say the word)":"Lo que dice en voz alta (déjalo vacío para decir la palabra)","Hear it":"Escuchar","En español (optional: leave empty to use our translation)":"En español (opcional: déjalo vacío para usar nuestra traducción)","In English (optional)":"En inglés (opcional)",
+"Picture":"Dibujo","Use a photo":"Usar una foto","Remove photo":"Quitar foto","Button color":"Color del botón","More options":"Más opciones","Record your own voice, open a page, hide, move or delete this button.":"Graba tu voz, abre una página, esconde, mueve o borra este botón.",
+"Voice for this button":"Voz para este botón","Record a voice":"Grabar una voz","Stop recording":"Parar de grabar","Recording… say the word now.":"Grabando… di la palabra ahora.","Choose a sound file":"Elegir un archivo de sonido","Play":"Reproducir","Use device voice":"Usar la voz del aparato",
+"Uses a recorded voice.":"Usa una voz grabada.","Uses the device voice.":"Usa la voz del aparato.","When tapped, also open a page":"Al tocarlo, abrir también una página","No, stay here":"No, quedarse aquí",
+"Word of the week (makes this button glow)":"Palabra de la semana (hace brillar el botón)","Hide from the child for now (keeps its place)":"Esconder por ahora (guarda su lugar)","◀ Move earlier":"◀ Mover antes","Move later ▶":"Mover después ▶","Delete button":"Borrar botón","Save":"Guardar",
+"New photo button":"Botón de foto nuevo","📷 Take a photo":"📷 Tomar una foto","🖼️ Choose a photo":"🖼️ Elegir una foto","Take a photo of a person, place or thing.":"Toma una foto de una persona, lugar o cosa.","Looks good? Type the name and what it should say.":"¿Se ve bien? Escribe el nombre y lo que debe decir.",
+"Name on the button":"Nombre en el botón","What it says out loud":"Lo que dice en voz alta","Leave this empty to say the name.":"Déjalo vacío para decir el nombre.","Put it on this page":"Ponerlo en esta página","Save and add another":"Guardar y agregar otro",
+"Pages":"Páginas","🔍 Find a word":"🔍 Buscar una palabra","All pages":"Todas las páginas","Tap a page to go to it. Then tap any button on it to change it.":"Toca una página para ir a ella. Luego toca un botón para cambiarlo.",
+"✏️ Rename or change this page":"✏️ Renombrar o cambiar esta página","＋ Add a page":"＋ Agregar una página","Close":"Cerrar","Page":"Página","Change page":"Cambiar página","Page name":"Nombre de la página","Buttons on this page":"Botones en esta página","Same as the board setting":"Igual que el tablero",
+"Show as a schedule (steps in order, tap to mark done)":"Mostrar como horario (pasos en orden, toca para marcar hecho)","Show as a tab (turn off for pages opened from a button like “I want”)":"Mostrar como pestaña (apágalo para páginas que se abren con un botón como “Yo quiero”)",
+"Move tab left":"Mover pestaña a la izquierda","Move tab right":"Mover pestaña a la derecha","Delete page":"Borrar página","Settings":"Ajustes","🎨 This board is fully yours to customize.":"🎨 Este tablero es totalmente tuyo para personalizar.",
+"Change the colors, voice, button size, words and pictures to fit each child and the way you like it. Every child can have their own board. Changes save by themselves, and the main choices are right here. Everything else is under “More”.":"Cambia los colores, la voz, el tamaño de los botones, las palabras y los dibujos para cada niño y a tu gusto. Cada niño puede tener su propio tablero. Los cambios se guardan solos. Lo principal está aquí y lo demás está en “Más”.",
+"Board colors":"Colores del tablero","Buttons per screen":"Botones por pantalla","Voice":"Voz","Tap a voice to hear it and choose it. Each child's board keeps its own voice.":"Toca una voz para escucharla y elegirla. Cada tablero guarda su propia voz.",
+"Both":"Ambos","switch button on top":"botón para cambiar arriba","boy: cansado":"niño: cansado","girl: cansada":"niña: cansada","Whose board is this":"¿De quién es este tablero?","Rename":"Renombrar","Add another child":"Agregar otro niño","Delete":"Borrar",
+"More voice and screen settings":"Más ajustes de voz y pantalla","Exact voice (optional)":"Voz exacta (opcional)","Device default voice":"Voz del aparato","Speaking speed":"Velocidad al hablar","Voice pitch":"Tono de voz","Test voice":"Probar voz",
+"Show the sentence bar":"Mostrar la barra de frases","Show words under pictures":"Mostrar palabras debajo de los dibujos","After a choice, go back to the starter page (I want, I need…)":"Después de elegir, volver a la página de inicio (Yo quiero, Yo necesito…)",
+"Ignore a second tap on the same button for":"Ignorar un segundo toque en el mismo botón por","No wait":"Sin espera","Short wait":"Espera corta","Medium wait":"Espera media","Long wait":"Espera larga",
+"Scanning, for children who find pointing hard":"Escaneo, para niños a quienes les cuesta señalar","Off":"Apagado","On, fast":"Encendido, rápido","On, medium":"Encendido, medio","On, slow":"Encendido, lento",
+"Buttons light up one at a time. Tapping anywhere on the screen chooses the lit button.":"Los botones se iluminan uno por uno. Tocar cualquier parte de la pantalla elige el botón iluminado.","Save, print and backup":"Guardar, imprimir y copia de seguridad",
+"Copy the board to keep it safe, or paste a copy back in. Photos stay linked to this board.":"Copia el tablero para guardarlo, o pega una copia. Las fotos quedan unidas a este tablero.","Save board file (with photos)":"Guardar archivo del tablero (con fotos)","Open board file":"Abrir archivo del tablero",
+"Use a board file to move this board to another tablet, for example from school to home.":"Usa un archivo para pasar este tablero a otra tableta, por ejemplo de la escuela a la casa.","Print paper boards":"Imprimir tableros de papel",
+"A paper copy is a good backup for when the tablet is charging or broken.":"Una copia en papel sirve cuando la tableta se está cargando o se rompe.","Copy backup":"Copiar respaldo","Paste a backup":"Pegar un respaldo","Start over":"Empezar de nuevo","Load this backup":"Cargar este respaldo",
+"Word report":"Reporte de palabras","Most used words":"Palabras más usadas","Taps per day":"Toques por día","Words not used yet":"Palabras sin usar todavía","This stays on this board only. Copy it to share with a speech therapist.":"Esto se queda solo en este tablero. Cópialo para compartirlo con el terapeuta del habla.",
+"Clear counts":"Borrar conteos","Copy report":"Copiar reporte","Help":"Ayuda","Got it":"Entendido","Yes":"Sí",
+"Picture symbol":"Símbolo del dibujo","For example: Ms. Lee":"Por ejemplo: Maestra Ana","For example: I want to see Ms. Lee":"Por ejemplo: Quiero ver a la maestra Ana","Type a word, like juice":"Escribe una palabra, como jugo","Child's name":"Nombre del niño","Backup text":"Texto del respaldo","Report text":"Texto del reporte",
+"You are here. ":"Estás aquí. ","Opens from a button":"Se abre con un botón","Shown as a tab":"Se ve como pestaña",", schedule":", horario","Not on this board yet. Add it with 📷 Add photo, or tap ＋ on a page.":"Todavía no está en este tablero. Agrégalo con 📷 Agregar foto, o toca ＋ en una página.","Here it is.":"Aquí está.",
+"Adding photo…":"Agregando foto…","Backup copied. Paste it into Notes.":"Respaldo copiado. Pégalo en Notas.","Backup loaded":"Respaldo cargado","Board file not saved":"Archivo no guardado","Board file saved":"Archivo guardado","Board is locked":"Tablero bloqueado","Board loaded":"Tablero cargado","Board reset":"Tablero reiniciado",
+"Could not save the recording":"No se pudo guardar la grabación","Could not use that sound":"No se pudo usar ese sonido","Grown-up mode is on":"Modo adulto activado","Grown-ups: keep holding for 2 seconds":"Adultos: mantén presionado 2 segundos","Modeling off":"Modelado apagado","Modeling on":"Modelado encendido",
+"New board made. Rename it below.":"Tablero nuevo creado. Cámbiale el nombre abajo.","Not quite. Try again.":"Casi. Inténtalo otra vez.","Photo added":"Foto agregada","Photo button saved":"Botón de foto guardado","Printing is not allowed here. Use the offline app.":"Aquí no se puede imprimir. Usa la app sin internet.",
+"Report copied":"Reporte copiado","Saving a file is not allowed here. Use the offline app.":"Aquí no se pueden guardar archivos. Usa la app sin internet.","Select all and copy this text":"Selecciona todo y copia este texto","Sound added":"Sonido agregado","Take or choose a photo first":"Primero toma o elige una foto",
+"That backup text did not work":"Ese texto de respaldo no funcionó","That file is not a board file":"Ese archivo no es de un tablero","That photo could not be used":"No se pudo usar esa foto","That sound is too long":"Ese sonido es muy largo","The microphone is not available here. Choose a sound file instead.":"El micrófono no está disponible aquí. Elige un archivo de sonido.",
+"Type a name first":"Primero escribe un nombre","Type a word first":"Primero escribe una palabra","Voice saved":"Voz guardada","No sound? Turn up the volume, or open the board in Safari or Chrome.":"¿No hay sonido? Sube el volumen, o abre el tablero en Safari o Chrome.",
+"No Spanish voice on this tablet yet. A grown-up can add one in the tablet settings (Accessibility, Spoken Content, Voices).":"Esta tableta todavía no tiene voz en español. Un adulto puede agregar una en los ajustes (Accesibilidad, Contenido leído, Voces).",
+"Delete this button?":"¿Borrar este botón?","Delete this page?":"¿Borrar esta página?","Replace this board?":"¿Reemplazar este tablero?","The board on this tablet will be replaced by the one in the file.":"El tablero de esta tableta se reemplazará con el del archivo.","Replace":"Reemplazar",
+"Clear the word report?":"¿Borrar el reporte de palabras?","The counts for this child go back to zero.":"Los conteos de este niño vuelven a cero.","Clear":"Borrar","Delete this child’s board?":"¿Borrar el tablero de este niño?","Start over?":"¿Empezar de nuevo?",
+"Girl":"Niña","Boy":"Niño","Little girl":"Niña pequeña","Little boy":"Niño pequeño","Teen girl":"Adolescente (ella)","Teen boy":"Adolescente (él)","Woman":"Mujer","Man":"Hombre","US":"EE. UU.","British":"británico","slower":"más lento",
+"Purple":"Morado","Blue":"Azul","Teal":"Turquesa","Green":"Verde","Red":"Rojo","Orange":"Naranja","Pink":"Rosa","Rainbow":"Arcoíris","Black":"Negro",
+"This puts back the starting pages for this child and removes your changes.":"Esto regresa las páginas de inicio para este niño y quita tus cambios."};
+const tr=s=>{if(!isES()||s==null)return s;s=String(s);if(G_ES[s])return G_ES[s];let m;
+  if(m=s.match(/^(\d+) buttons \((\d+) across, (\d+) down\)$/))return`${m[1]} botones (${m[2]} de ancho, ${m[3]} de alto)`;
+  if(m=s.match(/^To change the board, type the answer: (\d+) \+ (\d+)$/))return`Para cambiar el tablero, escribe la respuesta: ${m[1]} + ${m[2]}`;
+  if(m=s.match(/^Now on: (.*)$/))return'Ahora en: '+m[1];
+  if(m=s.match(/^Board: (.*)$/))return'Tablero: '+m[1];
+  if(m=s.match(/^“(.*)” will be removed from this page\.$/))return`“${m[1]}” se quitará de esta página.`;
+  if(m=s.match(/^“(.*)” and all its buttons will be removed\.$/))return`“${m[1]}” y todos sus botones se quitarán.`;
+  if(m=s.match(/^(.*)’s board and word report will be removed from this device\.$/))return`El tablero y el reporte de ${m[1]} se quitarán de este aparato.`;
+  if(m=s.match(/^Here it is\. Child taps “(.*)” on (.*), then this\.$/))return`Aquí está. El niño toca “${m[1]}” en ${m[2]}, y luego esto.`;
+  return s};
+function grownUI(){document.querySelectorAll('.dlg,#ebar,#mbar').forEach(R=>{const w=document.createTreeWalker(R,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){const p=n.parentElement;if(p.closest('script,style,svg,#emo,#tCols,#guideEn,#guideEs,#tprev,#phPrev,#tEs,#toast,#plist,#fwRes,#rWeek,#rDays,#rNever,#sKid,#tLink,#phPage,#sVoice,#vPick,#thPick'))continue;
+    if(n.__en===undefined){const s=n.nodeValue;if(!s.trim()||!/[a-z]/i.test(s))continue;n.__en=s}
+    const lead=n.__en.match(/^\s*/)[0],trail=n.__en.match(/\s*$/)[0],core=n.__en.trim();n.nodeValue=lead+tr(core)+trail}
+  R.querySelectorAll('[placeholder],[aria-label]').forEach(e=>{['placeholder','aria-label'].forEach(a=>{if(!e.hasAttribute(a))return;const k='__'+a;if(e[k]===undefined)e[k]=e.getAttribute(a);if(/[a-z]/i.test(e[k]))e.setAttribute(a,tr(e[k]))})})});
+  const ge=$('guideEn'),gs=$('guideEs');if(ge&&gs){ge.hidden=isES();gs.hidden=!isES()}}
+
 /* ---------- drawing ---------- */
 function langUI(){document.querySelectorAll('.ht[data-ui]').forEach(e=>{e.textContent=ui(e.dataset.ui)});$('strip').dataset.ph=ui('Tap a picture to talk');
-  document.documentElement.lang=isES()?'es':'en';const lb=$('langBtn');lb.hidden=S.set.lang!=='both';$('langTx').textContent=isES()?'English':'Español'}
+  document.documentElement.lang=isES()?'es':'en';grownUI();const lb=$('langBtn');lb.hidden=S.set.lang!=='both';$('langTx').textContent=isES()?'English':'Español'}
 function render(){
   applyTheme();langUI();
   document.body.classList.toggle('editing',editing);document.body.classList.toggle('modeling',modeling&&!editing);
@@ -575,7 +653,7 @@ function render(){
   const cp=page(),shown=S.pages.filter(p=>!p.hide||p.id===cp.id);
   const home=(S.pages.find(p=>p.id===from)||S.pages.find(p=>!p.hide)||S.pages[0]).id;
   $('tabs').innerHTML=(cp.hide?`<button data-p="${esc(home)}" class="bk">${ui('◀ Back')}</button>`:'')+shown.map(p=>`<button data-p="${esc(p.id)}" class="${p.id===cp.id?'on':''}">${esc(pname(p))}</button>`).join('');
-  $('who').textContent=ALL.kids.length>1?'Board: '+kid().name:'';
+  $('who').textContent=ALL.kids.length>1?tr('Board: '+kid().name):'';
   const g=$('grid');
   if(cp.kind==='schedule'){drawSchedule(cp,g);$('pager').classList.remove('show');drawStrip();scanReset();return}
   if(cp.kind==='keys'){drawKeys(g);$('pager').classList.remove('show');drawStrip();scanReset();return}
@@ -692,17 +770,17 @@ L.addEventListener('contextmenu',e=>e.preventDefault());
 let want='',typed='';
 function openGate(){if(editing){editing=false;render();return}if(modeling){modeling=false;render();return}
   const a=6+Math.floor(Math.random()*7),b=4+Math.floor(Math.random()*8);want=String(a+b);typed='';
-  $('gtext').textContent=`To change the board, type the answer: ${a} + ${b}`;$('ans').textContent='';open('gate')}
+  $('gtext').textContent=tr(`To change the board, type the answer: ${a} + ${b}`);$('ans').textContent='';open('gate')}
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
 $('pad').addEventListener('click',e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;
   if(k==='⌫')typed=typed.slice(0,-1);else if(k==='OK'){if(typed===want){close('gate');editing=true;render();toast('Grown-up mode is on')}else{typed='';toast('Not quite. Try again.')}}else if(typed.length<3)typed+=k;
   $('ans').textContent=typed});
 
 /* ---------- dialogs ---------- */
-function open(id){$(id).classList.add('open')}
+function open(id){grownUI();$(id).classList.add('open')}
 function close(id){$(id).classList.remove('open')}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{b.closest('.dlg').classList.remove('open');stopRec()});
-let toastT;function toast(t){const x=$('toast');x.textContent=t;x.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('show'),1800)}
+let toastT;function toast(t){const x=$('toast');x.textContent=tr(t);x.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('show'),1800)}
 let askFn=null;function ask(q,t,yes,fn){$('aq').textContent=q;$('atext').textContent=t;$('aYes').textContent=yes;askFn=fn;open('askDlg')}
 $('aYes').onclick=()=>{close('askDlg');askFn&&askFn()};
 
@@ -713,17 +791,22 @@ $('tCols').innerHTML=Object.entries(COLS).map(([k,n])=>`<button class="sw c-${k}
 function openTile(id){
   const t=id?page().tiles.find(x=>x.id===id):T('','⭐','w');
   edId=id;ed={...t};
-  $('tt').textContent=id?'Change button':'New button';
-  $('tLabel').value=ed.label;$('tSay').value=ed.say;$('tPic').value=ed.pic;$('tEsRow').hidden=(S.set.lang||'en')==='en';$('tEs').value=ed.es||'';$('tEs').placeholder=esOf(ed.label,S.cur)||'';$('tOff').checked=!!ed.off;$('tStar').checked=!!ed.star;
+  $('tt').textContent=tr(id?'Change button':'New button');
+  $('tPic').value=ed.pic;$('tEsRow').hidden=(S.set.lang||'en')==='en';
+  if(isES()){$('tLabel').value=ed.es||esOf(ed.label,S.cur)||ed.label;$('tSay').value=ed.es?(ed.esSay||''):'';$('tEs').value=ed.label;$('tEs').placeholder='';$('tEsL').textContent='In English (optional)';$('tEs').lang='en'}
+  else{$('tLabel').value=ed.label;$('tSay').value=ed.say;$('tEs').value=ed.es||'';$('tEs').placeholder=esOf(ed.label,S.cur)||'';$('tEsL').textContent='En español (opcional: déjalo vacío para usar nuestra traducción)';$('tEs').lang='es'}$('tOff').checked=!!ed.off;$('tStar').checked=!!ed.star;
   $('tLink').innerHTML='<option value="">No, stay here</option>'+S.pages.filter(p=>p.id!==S.cur).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   $('tLink').value=ed.link||'';$('tLinkRow').hidden=page().kind==='schedule';
   ['tDel','tLeft','tRight'].forEach(b=>$(b).hidden=!id);
   $('tRec').hidden=!canRec;$('tAudio').hidden=canRec;
   prev();open('tileDlg');setTimeout(()=>$('tLabel').focus(),50)}
-function prev(){ed.label=$('tLabel').value;ed.say=$('tSay').value;ed.pic=$('tPic').value;ed.es=$('tEs').value.trim();if(!ed.es)delete ed.es;
-  const p=$('tprev');p.className='tile c-'+(ed.c||'w');p.innerHTML=face(ed)+`<span class="l">${esc(ed.label||'…')}</span>`;
+function prev(){ed.pic=$('tPic').value;let shown;
+  if(isES()){const w=$('tLabel').value,orig=esOf(ed.label,S.cur);ed.label=$('tEs').value||ed.label||w;
+    if(w.trim()&&(w.trim()!==orig||$('tSay').value.trim())){ed.es=w.trim();ed.esSay=$('tSay').value.trim();if(!ed.esSay)delete ed.esSay}else{delete ed.es;delete ed.esSay}shown=w}
+  else{ed.label=$('tLabel').value;ed.say=$('tSay').value;ed.es=$('tEs').value.trim();if(!ed.es){delete ed.es;delete ed.esSay}shown=ed.label}
+  const p=$('tprev');p.className='tile c-'+(ed.c||'w');p.innerHTML=face(ed)+`<span class="l">${esc(shown||'…')}</span>`;
   document.querySelectorAll('#tCols .sw').forEach(s=>s.classList.toggle('on',s.dataset.c===ed.c));$('tNoPhoto').hidden=!ed.img;
-  $('recState').textContent=ed.rec?'Uses a recorded voice.':'Uses the device voice.';$('tPlay').hidden=!ed.rec;$('tNoRec').hidden=!ed.rec}
+  $('recState').textContent=tr(ed.rec?'Uses a recorded voice.':'Uses the device voice.');$('tPlay').hidden=!ed.rec;$('tNoRec').hidden=!ed.rec}
 ['tLabel','tSay','tPic','tEs'].forEach(i=>$(i).addEventListener('input',prev));
 $('emo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;$('tPic').value=b.dataset.e;ed.img='';prev()});
 $('tCols').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;ed.c=b.dataset.c;prev()});
@@ -755,8 +838,8 @@ const canRec=!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
 let rec=null,recStream=null;
 async function startRec(){try{recStream=await navigator.mediaDevices.getUserMedia({audio:true});const chunks=[];rec=new MediaRecorder(recStream);
   rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=async()=>{recStream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:rec.mimeType||'audio/mp4'});
-    const id='r'+uid();try{await recPut(id,blob);ed.rec=id;prev();toast('Voice saved')}catch(e){toast('Could not save the recording')}rec=null;$('tRec').textContent='Record a voice'};
-  rec.start();$('tRec').textContent='Stop recording';$('recState').textContent='Recording… say the word now.'}
+    const id='r'+uid();try{await recPut(id,blob);ed.rec=id;prev();toast('Voice saved')}catch(e){toast('Could not save the recording')}rec=null;$('tRec').textContent=tr('Record a voice')};
+  rec.start();$('tRec').textContent=tr('Stop recording');$('recState').textContent=tr('Recording… say the word now.')}
   catch(e){toast('The microphone is not available here. Choose a sound file instead.');$('tAudio').hidden=false;$('tRec').hidden=true}}
 function stopRec(){if(rec&&rec.state==='recording')rec.stop()}
 $('tRec').onclick=()=>rec?stopRec():startRec();
@@ -775,12 +858,12 @@ $('tDel').onclick=()=>ask('Delete this button?',`“${ed.label}” will be remov
 
 /* ---------- pages ---------- */
 $('pgEdit').onclick=()=>{close('pagesDlg');const P=page();$('pGrid').innerHTML='<option value="">Same as the board setting</option>'+GRIDS.map(([c,r],i)=>`<option value="${i}">${c*r} buttons (${c} across, ${r} down)</option>`).join('');$('pGrid').value=P.cols?String(GRIDS.findIndex(([c,r])=>c===P.cols&&r===P.rows)):'';$('pName').value=P.name;$('pTab').checked=!page().hide;$('pSched').checked=page().kind==='schedule';$('pt').textContent='Change page';$('pDel').hidden=S.pages.length<2;open('pageDlg')};
-function drawPages(){const cp=page();$('plist').innerHTML=S.pages.map(p=>`<button data-go="${esc(p.id)}" class="${p.id===cp.id?'on':''}">${esc(p.name)}<small>${p.id===cp.id?'You are here. ':''}${p.hide?'Opens from a button':'Shown as a tab'}${p.kind==='schedule'?', schedule':''}</small></button>`).join('')}
+function drawPages(){const cp=page();$('plist').innerHTML=S.pages.map(p=>`<button data-go="${esc(p.id)}" class="${p.id===cp.id?'on':''}">${esc(pname(p))}<small>${p.id===cp.id?tr('You are here. '):''}${tr(p.hide?'Opens from a button':'Shown as a tab')}${p.kind==='schedule'?tr(', schedule'):''}</small></button>`).join('')}
 $('pages').onclick=()=>{drawPages();$('fw').value='';$('fwRes').innerHTML='';open('pagesDlg')};
-function pathTo(P){if(!P.hide)return[P.name];const par=S.pages.find(q=>!q.hide&&q.tiles.some(x=>x.link===P.id));if(!par)return[P.name];const lt=par.tiles.find(x=>x.link===P.id);return[par.name,lt.label]}
+function pathTo(P){if(!P.hide)return[pname(P)];const par=S.pages.find(q=>!q.hide&&q.tiles.some(x=>x.link===P.id));if(!par)return[pname(P)];const lt=par.tiles.find(x=>x.link===P.id);return[pname(par),lbl(lt,par.id)]}
 $('fw').addEventListener('input',()=>{const q=$('fw').value.trim().toLowerCase();if(!q){$('fwRes').innerHTML='';return}const out=[];
   S.pages.forEach(P=>P.tiles.forEach(x=>{if(out.length<8&&(String(x.label).toLowerCase().includes(q)||String(x.say).toLowerCase().includes(q)||lbl(x,P.id).toLowerCase().includes(q)||String(x.es||esOf(x.label,P.id)).toLowerCase().includes(q)))out.push({P,x})}));
-  $('fwRes').innerHTML=out.length?out.map(({P,x})=>`<button data-find="${esc(P.id)}|${esc(x.id)}">${esc(x.label)}<small>${esc(pathTo(P).concat(x.label).join(' ▸ '))}</small></button>`).join(''):'<p class="hint">Not on this board yet. Add it with 📷 Add photo, or tap ＋ on a page.</p>'});
+  $('fwRes').innerHTML=out.length?out.map(({P,x})=>`<button data-find="${esc(P.id)}|${esc(x.id)}">${esc(lbl(x,P.id))}<small>${esc(pathTo(P).concat(lbl(x,P.id)).join(' ▸ '))}</small></button>`).join(''):`<p class="hint">${tr('Not on this board yet. Add it with 📷 Add photo, or tap ＋ on a page.')}</p>`});
 $('fwRes').addEventListener('click',e=>{const b=e.target.closest('[data-find]');if(!b)return;const [pid,tid]=b.dataset.find.split('|'),P=S.pages.find(p=>p.id===pid);if(!P)return;
   const per=(P.cols||S.set.cols)*(P.rows||S.set.rows),i=P.tiles.findIndex(x=>x.id===tid);from=null;S.cur=pid;pg=P.kind==='schedule'?0:Math.max(0,Math.floor(i/per));render();store();close('pagesDlg');
   const path=pathTo(P);toast(path.length>1?`Here it is. Child taps “${path[1]}” on ${path[0]}, then this.`:'Here it is.');
@@ -794,7 +877,7 @@ $('pDel').onclick=()=>ask('Delete this page?',`“${page().name}” and all its 
 $('model').onclick=()=>{editing=false;modeling=true;render();toast('Modeling on')};
 $('mstop').onclick=()=>{modeling=false;render();toast('Modeling off')};
 let ph=null;
-function phDraw(){const t={label:$('phLabel').value||'…',img:ph||'',pic:ph?'':'📷'};$('phPrev').innerHTML=face(t)+`<span class="l">${esc(t.label)}</span>`;$('phHint').textContent=ph?'Looks good? Type the name and what it should say.':'Take a photo of a person, place or thing.'}
+function phDraw(){const t={label:$('phLabel').value||'…',img:ph||'',pic:ph?'':'📷'};$('phPrev').innerHTML=face(t)+`<span class="l">${esc(t.label)}</span>`;$('phHint').textContent=tr(ph?'Looks good? Type the name and what it should say.':'Take a photo of a person, place or thing.')}
 function openPhoto(){ph=null;$('phLabel').value='';$('phSay').value='';
   $('phPage').innerHTML=S.pages.filter(p=>p.kind!=='schedule').map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   $('phPage').value=S.pages.some(p=>p.id==='photos')?'photos':page().kind==='schedule'?S.pages[0].id:S.cur;phDraw();open('photoDlg')}
@@ -805,7 +888,7 @@ $('phCam').onchange=phFile;$('phLib').onchange=phFile;
 $('phLabel').addEventListener('input',phDraw);
 $('phTest').onclick=()=>speak($('phSay').value||$('phLabel').value);
 function phStore(){const label=$('phLabel').value.trim();if(!ph){toast('Take or choose a photo first');return false}if(!label){toast('Type a name first');return false}
-  const P=S.pages.find(p=>p.id===$('phPage').value)||page(),t=T(label,'',P.id==='people'?'y':'w',$('phSay').value.trim());t.img=ph;P.tiles.push(t);S.cur=P.id;pg=Math.floor((P.tiles.length-1)/((P.cols||S.set.cols)*(P.rows||S.set.rows)));save();render();toast('Photo button saved');return true}
+  const P=S.pages.find(p=>p.id===$('phPage').value)||page(),t=T(label,'',P.id==='people'?'y':'w',$('phSay').value.trim());t.img=ph;if(isES()){t.es=label;if(t.say){t.esSay=t.say}}P.tiles.push(t);S.cur=P.id;pg=Math.floor((P.tiles.length-1)/((P.cols||S.set.cols)*(P.rows||S.set.rows)));save();render();toast('Photo button saved');return true}
 $('phSave').onclick=()=>{if(phStore())close('photoDlg')};
 $('phMore').onclick=()=>{if(phStore())openPhoto()};
 $('guide').onclick=()=>open('guideDlg');
@@ -869,14 +952,14 @@ function pickVoice(f,acc,force){const vs=voices(),lang=force||(navigator.languag
   const best=list.slice().sort((a,b)=>score(b)-score(a))[0];return best?best.voiceURI:''}
 function usePreset(id){const p=PRESETS.find(x=>x.id===id);if(!p)return;const s=S.set;s.preset=id;s.voice=pickVoice(p.f,p.acc);s.pitch=p.pitch;s.rate=p.rate;save();
   $('sVoice').value=s.voice;$('sRate').value=s.rate;$('sPitch').value=s.pitch;drawPresets();speak(isES()?'¡Hola! Esta es mi voz.':'Hi! This is my voice.')}
-function drawPresets(){$('vPick').innerHTML=PRESETS.map(p=>`<button data-v="${p.id}" class="${S.set.preset===p.id?'on':''}"><span aria-hidden="true">${p.pic}</span>${p.name}${p.tag?`<small>${p.tag}</small>`:''}</button>`).join('')}
+function drawPresets(){$('vPick').innerHTML=PRESETS.map(p=>`<button data-v="${p.id}" class="${S.set.preset===p.id?'on':''}"><span aria-hidden="true">${p.pic}</span>${tr(p.name)}${p.tag?`<small>${tr(p.tag)}</small>`:''}</button>`).join('')}
 $('vPick').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)usePreset(b.dataset.v)});
 const THEMES=[{id:'purple',name:'Purple',bar:'#3b1f5c',acc:'#ffd23f'},{id:'blue',name:'Blue',bar:'#0d47a1',acc:'#ffd23f'},{id:'teal',name:'Teal',bar:'#00695c',acc:'#ffd23f'},{id:'green',name:'Green',bar:'#1b5e20',acc:'#ffeb3b'},
   {id:'red',name:'Red',bar:'#b71c1c',acc:'#ffd23f'},{id:'orange',name:'Orange',bar:'#d84315',acc:'#fff59d'},{id:'pink',name:'Pink',bar:'#ad1457',acc:'#fff176'},{id:'rainbow',name:'Rainbow',bar:'linear-gradient(90deg,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#8e24aa)',line:'#8e24aa',acc:'#ffd23f'},{id:'black',name:'Black',bar:'#000',line:'#5a4a70',acc:'#ffd23f',bg:'#000',dark:1}];
 function applyTheme(){const t=THEMES.find(x=>x.id===S.set.theme)||THEMES[0],r=document.documentElement.style;
   r.setProperty('--bar',t.line||t.bar);r.setProperty('--barbg',t.bar);r.setProperty('--acc',t.acc);if(t.bg)r.setProperty('--bg',t.bg);else r.removeProperty('--bg');['ink','panel','line','muted'].forEach((k,i)=>t.dark?r.setProperty('--'+k,['#f3eefa','#211c29','#3d3448','#bdb4c9'][i]):r.removeProperty('--'+k));
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.line||t.bar)}
-function drawThemes(){$('thPick').innerHTML=THEMES.map(t=>`<button data-th="${t.id}" class="${(S.set.theme||'purple')===t.id?'on':''}" style="background:${t.bar}" aria-label="${t.name}">${t.name}</button>`).join('')}
+function drawThemes(){$('thPick').innerHTML=THEMES.map(t=>`<button data-th="${t.id}" class="${(S.set.theme||'purple')===t.id?'on':''}" style="background:${t.bar}" aria-label="${tr(t.name)}">${tr(t.name)}</button>`).join('')}
 $('thPick').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;S.set.theme=b.dataset.th;save();applyTheme();drawThemes()});
 function fillVoices(){const vs=voices(),sel=$('sVoice');
   sel.innerHTML='<option value="">Device default voice</option>'+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');sel.value=S.set.voice||''}
