@@ -331,7 +331,7 @@ function starter(){
      T('silly','🤪','b'),T('excited','🤩','b'),T('calm','😌','b'),T('worried','😟','b'),T('frustrated','😤','b'),T('lonely','🥺','b')],1),
    p('am','I am',[T('hungry','🍽️','b'),T('thirsty','🥤','b'),T('tired','😴','b'),T('hurt','🩹','r'),T('sick','🤒','b'),T('all done','🏁','p'),
      T('cold','🥶','b'),T('hot','🥵','b'),T('ready','🙌','p'),T('okay','👌','p'),T('bored','😑','b'),T('sorry','😔','p')],1),
-   p('like','I like',[T('this','👇','b'),T('you','🫵','y'),T('blocks','🧱','o'),T('music','🎵','o'),T('drawing','🎨','g'),T('outside','🌳','v'),
+   p('like','I like',[T('this','👇','b'),T('you','🫵','y'),T('blocks','svg:blocks','o'),T('music','🎵','o'),T('drawing','🎨','g'),T('outside','🌳','v'),
      T('swings','🛝','o'),T('bubbles','🫧','o'),T('puzzles','🧩','o'),T('cars','🚗','o'),T('books','📚','o'),T('dancing','💃','g')],1),
    p('dislike','I don\'t like',[T('this','👇','b'),T('that','👉','b'),T('loud noises','🔊','r'),T('this food','🍲','o'),T('being touched','✋','r'),T('waiting','⏳','b'),
      T('this game','🎲','o'),T('it','📦','b'),T('when you yell','📢','r')],1),
@@ -344,7 +344,7 @@ function starter(){
      T('book','📖','o'),T('computer','💻','o'),T('water fountain','🚰','o'),T('coat','🧥','o'),T('desk','svg:desk','o'),T('cubby','svg:cubby','o')]),
    p('play','Play time',[T('slide','🛝','o'),T('swings','svg:swing','o'),T('sandbox','svg:sandbox','o'),T('climbing','🧗','g'),T('running','🏃','g'),T('ball','⚽','o'),
      T('jump rope','svg:jumprope','o'),T('bike','🚲','o'),T('scooter','🛴','o'),T('hide and seek','🙈','g'),T('bubbles','🫧','o'),T('water play','💦','o'),
-     T('blocks','🧱','o'),T('puzzles','🧩','o'),T('painting','🎨','g'),T('coloring','🖍️','g'),T('play dough','svg:dough','o'),T('story time','📖','o'),
+     T('blocks','svg:blocks','o'),T('puzzles','🧩','o'),T('painting','🎨','g'),T('coloring','🖍️','g'),T('play dough','svg:dough','o'),T('story time','📖','o'),
      T('music','🎵','o'),T('singing','🎤','g'),T('dancing','💃','g'),T('cars','🚗','o'),T('trains','🚂','o'),T('games','🎲','o')]),
    {id:'day',name:'My day',kind:'schedule',hide:false,tiles:[T('school','🏫','v','first, school'),T('circle time','🧑‍🤝‍🧑','p'),T('work','✏️','g','work time'),T('snack','🥨','o','snack time'),T('play','🤸','g','play time'),T('lunch','🥪','o','lunch time'),T('outside','🌳','v','outside time'),T('go home','🚌','v','time to go home')]},
    {id:'ft',name:'First / Then',kind:'schedule',hide:false,tiles:[T('work','✏️','g','first work'),T('play','🤸','g','then play')]},
@@ -355,7 +355,7 @@ function starter(){
    p('people','People',[T('hello','👋','p'),T('bye bye','👋','p'),T('please','🙏','p'),T('thank you','💛','p'),T('sorry','😔','p','I\'m sorry'),T('my turn','🙋','p'),
      T('your turn','👉','p'),T('mom','👩','y'),T('dad','👨','y'),T('teacher','👩‍🏫','y'),T('friend','👫','y'),T('wait','✋','r','wait please')])
   ];
-  return {v:6,saved:0,cur:'talk',set:{cols:4,rows:3,voice:'',rate:1,pitch:1,strip:true,labels:true,delay:400,back:true,scan:0},pages};
+  return {v:7,saved:0,cur:'talk',set:{cols:4,rows:3,voice:'',rate:1,pitch:1,strip:true,labels:true,delay:400,back:true,scan:0},pages};
 }
 
 /* ---------- children (each child has their own board) ---------- */
@@ -367,6 +367,7 @@ const fix=b=>{const st=starter();b.set={...st.set,...b.set};b.log=b.log||{};
   if((b.v||1)<4){const M=[["cracker", "🍪", "svg:cracker"], ["my tummy hurts", "🤰", "svg:tummy"], ["my head hurts", "🤯", "🤕"], ["I'm hurt", "🤕", "🩹"], ["hurt", "🤕", "🩹"], ["drink", "🥛", "🥤"], ["a drink", "💧", "🥤"], ["I'm thirsty", "💧", "🥤"], ["thirsty", "💧", "🥤"], ["I'm hungry", "😋", "🍽️"], ["hungry", "😋", "🍽️"], ["this food", "🍽️", "🍲"], ["I have to", "👉", "❗"], ["help", "🤝", "🆘"], ["in", "🫙", "svg:in"], ["on", "🔛", "svg:on"], ["all", "💯", "svg:all"], ["different", "🔀", "svg:different"], ["I need a break", "🧸", "🛋️"], ["a break", "🧸", "🛋️"], ["have a break", "🧸", "🛋️"], ["play", "🧸", "🤸"], ["poop", "🧻", "💩"], ["pee", "💦", "🚽"], ["too loud", "🔇", "🙉"], ["it", "🚫", "📦"], ["try", "👐", "🎯"], ["circle time", "⭕", "🧑‍🤝‍🧑"], ["ready", "✅", "🙌"], ["bored", "🥱", "😑"], ["friend", "🧒", "👫"], ["open", "📂", "svg:open"]];b.pages.forEach(p=>p.tiles.forEach(t=>{const m=M.find(x=>x[0]===t.label&&x[1]===t.pic);if(m)t.pic=m[2]}));b.v=4}
   if((b.v||1)<5){['school','play'].forEach(id=>{if(!b.pages.some(p=>p.id===id)){const np=st.pages.find(p=>p.id===id),i=st.pages.indexOf(np);b.pages.splice(Math.min(i,b.pages.length),0,np)}});b.v=5}
   if((b.v||1)<6){if(!b.pages.some(p=>p.id==='photos'))b.pages.push({id:'photos',name:'My photos',hide:false,tiles:[]});b.v=6}
+  if((b.v||1)<7){b.pages.forEach(p=>p.tiles.forEach(t=>{if(t.label==='blocks'&&t.pic==='🧱')t.pic='svg:blocks'}));b.v=7}
   return b};
 function loadBoard(id){let b=null;try{b=JSON.parse(localStorage.getItem(bkey(id)))}catch(e){}
   return fix(b&&Array.isArray(b.pages)&&b.pages.length&&b.saved?b:starter())}
@@ -394,6 +395,7 @@ sandbox:'<svg viewBox="0 0 64 64"><rect x="4" y="34" width="56" height="24" rx="
 glue:'<svg viewBox="0 0 64 64"><rect x="22" y="22" width="20" height="36" rx="4" fill="#7e57c2"/><rect x="22" y="30" width="20" height="12" fill="#fff"/><text x="32" y="39.5" font-size="8" text-anchor="middle" font-family="sans-serif" font-weight="700" fill="#7e57c2">GLUE</text><rect x="24" y="12" width="16" height="12" rx="2" fill="#ede7f6"/><rect x="26" y="6" width="12" height="8" rx="2" fill="#fff" stroke="#b39ddb" stroke-width="1.5"/></svg>',
 desk:'<svg viewBox="0 0 64 64"><rect x="4" y="22" width="56" height="8" rx="2" fill="#c98a4b"/><path d="M10 30v28M54 30v28" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><rect x="12" y="30" width="22" height="12" fill="#a8703c"/><rect x="16" y="12" width="18" height="10" rx="1" fill="#fff" stroke="#90a4ae" stroke-width="1.5"/><path d="M40 20l12-10" stroke="#f2b705" stroke-width="3" stroke-linecap="round"/></svg>',
 cubby:'<svg viewBox="0 0 64 64"><rect x="4" y="6" width="56" height="52" rx="3" fill="#c98a4b"/><g fill="#7a4a24"><rect x="9" y="11" width="13" height="19"/><rect x="25.5" y="11" width="13" height="19"/><rect x="42" y="11" width="13" height="19"/><rect x="9" y="34" width="13" height="19"/><rect x="25.5" y="34" width="13" height="19"/><rect x="42" y="34" width="13" height="19"/></g><rect x="11" y="18" width="9" height="11" rx="3" fill="#e53935"/><rect x="44" y="40" width="9" height="12" rx="2" fill="#1e88e5"/></svg>',
+blocks:'<svg viewBox="0 0 64 64"><g font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="15" text-anchor="middle"><rect x="6" y="38" width="24" height="22" rx="3" fill="#e53935"/><path d="M6 38l5-5h24l-5 5z" fill="#ef9a9a"/><path d="M30 38l5-5v22l-5 5z" fill="#b71c1c"/><text x="18" y="54.5" fill="#fff">A</text><rect x="34" y="38" width="24" height="22" rx="3" fill="#1e88e5"/><path d="M34 38l5-5h20l-1 5z" fill="#90caf9"/><text x="46" y="54.5" fill="#fff">B</text><rect x="19" y="13" width="24" height="22" rx="3" fill="#fdd835"/><path d="M19 13l5-5h24l-5 5z" fill="#fff59d"/><path d="M43 13l5-5v22l-5 5z" fill="#f9a825"/><text x="31" y="29.5" fill="#5d4037">C</text></g></svg>',
 different:'<svg viewBox="0 0 64 64"><circle cx="18" cy="32" r="12" fill="#e53935"/><path d="M44 18l14 26H30z" fill="#1e88e5"/></svg>'};
 const picHTML=p=>String(p||'').startsWith('svg:')&&ICONS[p.slice(4)]?`<span class="p svg" aria-hidden="true">${ICONS[p.slice(4)]}</span>`:`<span class="p" aria-hidden="true">${esc(p||'')}</span>`;
 const face=t=>(imgSrc(t)?`<img src="${esc(imgSrc(t))}" alt="">`:picHTML(t.pic));
