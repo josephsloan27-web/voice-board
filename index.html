@@ -22,6 +22,7 @@
 --bar:#3b1f5c;--barink:#ffffff;--acc:#ffd23f;--line:light-dark(#e3dcec,#352c44);--panel:light-dark(#f4f0f8,#221b2c);
 --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;overflow:hidden;
@@ -122,6 +123,9 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 .bar{display:grid;grid-template-columns:minmax(0,9em) 1fr 3em;gap:8px;align-items:center;margin:4px 0}
 .bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{display:block;height:18px;border-radius:6px;background:var(--bar)}.bar b{text-align:end}
 @media(max-width:600px){.hb{width:58px;font-size:12px}#say{width:70px}#strip{min-height:64px}.chip{height:54px;min-width:48px}}
+.vp{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.vp button{min-height:96px;border-radius:14px;border:3px solid var(--line);background:var(--panel);display:grid;place-items:center;gap:2px;font-weight:700;padding:8px}
+.vp button span{font-size:40px;line-height:1}.vp button.on{border-color:var(--bar);box-shadow:0 0 0 3px var(--acc)}
 @media(max-height:520px){header{padding-top:calc(4px + var(--safe-t));padding-bottom:4px}#strip{min-height:50px}.hb{width:60px;font-size:12px}.hb svg{width:22px;height:22px}#say{width:72px}
  .chip{height:42px}.chip .p{font-size:20px}nav{padding-top:4px}nav button{min-height:40px;padding:4px 14px}main{padding:6px;gap:6px}#grid{gap:6px}.tile{padding:2px;gap:0;border-radius:12px}.tile .l{font-size:14px}.tile .p{font-size:clamp(22px,8vmin,60px)}}
 @media(prefers-reduced-motion:reduce){.tile,.tile:active,.tile.hit{transition:none;transform:none}#lock.hold #ring{transition:opacity .2s}}
@@ -205,7 +209,10 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <div id="kBox" hidden class="row" style="margin-top:8px"><input type="text" id="kText" maxlength="30" autocomplete="off" style="flex:1" aria-label="Child's name"><button class="btn pri" id="kOk">OK</button></div>
   <label for="sGrid">Buttons per screen</label>
   <select id="sGrid"></select>
-  <label for="sVoice">Voice</label>
+  <label>Voice</label>
+  <div class="vp" id="vPick"></div>
+  <p class="hint">Tap a voice to hear it and choose it. Each child's board keeps its own voice.</p>
+  <label for="sVoice">Exact voice (optional)</label>
   <select id="sVoice"></select>
   <label for="sRate">Speaking speed</label>
   <input type="range" id="sRate" min="0.5" max="1.4" step="0.05">
@@ -520,16 +527,26 @@ $('rClear').onclick=()=>ask('Clear the word report?','The counts for this child 
 
 /* ---------- settings ---------- */
 $('sGrid').innerHTML=GRIDS.map(([c,r],i)=>`<option value="${i}">${c*r} buttons (${c} across, ${r} down)</option>`).join('');
+const FEM=/female|samantha|zira|karen|moira|tessa|victoria|fiona|serena|allison|ava|susan|kate|catherine|veena|hazel|aria|jenny|michelle|sonia|libby|nicky|salli|joanna|kimberly|ivy|google us english|google uk english female/i;
+const MAL=/(^|[^e])male|daniel|alex|david|mark|fred|aaron|arthur|gordon|rishi|oliver|tom|lee|guy|ryan|eric|thomas|james|google uk english male|matthew|joey|justin/i;
+const PRESETS=[{id:'girl',name:'Girl',pic:'👧',f:1,pitch:1.45,rate:.95},{id:'boy',name:'Boy',pic:'👦',f:0,pitch:1.35,rate:.95},{id:'woman',name:'Woman',pic:'👩',f:1,pitch:1.05,rate:.9},{id:'man',name:'Man',pic:'👨',f:0,pitch:.95,rate:.9}];
+function pickVoice(f){const vs=voices(),lang=(navigator.language||'en').slice(0,2).toLowerCase(),mine=vs.filter(v=>v.lang.toLowerCase().startsWith(lang)),pool=mine.length?mine:vs;
+  const fem=pool.filter(v=>FEM.test(v.name)&&!/(^|[^e])male/i.test(v.name)),mal=pool.filter(v=>MAL.test(v.name)&&!FEM.test(v.name));
+  const list=f?fem:mal,best=list.find(v=>v.localService)||list[0];return best?best.voiceURI:''}
+function usePreset(id){const p=PRESETS.find(x=>x.id===id);if(!p)return;const s=S.set;s.preset=id;s.voice=pickVoice(p.f);s.pitch=p.pitch;s.rate=p.rate;save();
+  $('sVoice').value=s.voice;$('sRate').value=s.rate;$('sPitch').value=s.pitch;drawPresets();speak('Hi! This is my voice.')}
+function drawPresets(){$('vPick').innerHTML=PRESETS.map(p=>`<button data-v="${p.id}" class="${S.set.preset===p.id?'on':''}"><span aria-hidden="true">${p.pic}</span>${p.name}</button>`).join('')}
+$('vPick').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)usePreset(b.dataset.v)});
 function fillVoices(){const vs=voices(),sel=$('sVoice');
   sel.innerHTML='<option value="">Device default voice</option>'+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');sel.value=S.set.voice||''}
 if(synth)synth.onvoiceschanged=fillVoices;
 function fillKids(){$('sKid').innerHTML=ALL.kids.map(k=>`<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('');$('sKid').value=ALL.cur;$('kDel').hidden=ALL.kids.length<2}
-function openSettings(){const s=S.set;fillVoices();fillKids();$('sGrid').value=GRIDS.findIndex(([c,r])=>c===s.cols&&r===s.rows);
+function openSettings(){const s=S.set;fillVoices();drawPresets();fillKids();$('sGrid').value=GRIDS.findIndex(([c,r])=>c===s.cols&&r===s.rows);
   $('sRate').value=s.rate;$('sPitch').value=s.pitch;$('sStrip').checked=s.strip;$('sLabels').checked=s.labels;$('sBack').checked=s.back!==false;$('sDelay').value=s.delay;$('sScan').value=s.scan||0;$('bBox').hidden=true;
   if(!synth)setSync('This browser cannot speak. Open the board in Safari (iPad) or Chrome (Android).');open('setDlg')}
 $('settings').onclick=openSettings;
-const setv=()=>{const s=S.set,g=GRIDS[+$('sGrid').value]||[4,3];s.cols=g[0];s.rows=g[1];s.voice=$('sVoice').value;s.rate=+$('sRate').value;s.pitch=+$('sPitch').value;
-  s.strip=$('sStrip').checked;s.labels=$('sLabels').checked;s.back=$('sBack').checked;s.delay=+$('sDelay').value;s.scan=+$('sScan').value;save();render()};
+const setv=()=>{const s=S.set,g=GRIDS[+$('sGrid').value]||[4,3];s.cols=g[0];s.rows=g[1];if(s.voice!==$('sVoice').value||s.rate!==+$('sRate').value||s.pitch!==+$('sPitch').value)s.preset='';s.voice=$('sVoice').value;s.rate=+$('sRate').value;s.pitch=+$('sPitch').value;
+  s.strip=$('sStrip').checked;s.labels=$('sLabels').checked;s.back=$('sBack').checked;s.delay=+$('sDelay').value;s.scan=+$('sScan').value;save();render();drawPresets()};
 ['sGrid','sVoice','sRate','sPitch','sStrip','sLabels','sBack','sDelay','sScan'].forEach(i=>$(i).addEventListener('change',setv));
 $('sTest').onclick=()=>speak('Hello! This is my voice.');
 function switchKid(id){ALL.cur=id;saveKids();S=loadBoard(id);sent=[];pg=0;from=null;done.clear();render();openSettings();pull()}
