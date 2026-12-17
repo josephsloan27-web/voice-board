@@ -95,7 +95,7 @@ main{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px;border-top:
 .btn{min-height:48px;padding:0 18px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-weight:700}
 .btn.pri{background:var(--bar);color:#fff;border-color:var(--bar)}
 .btn.bad{background:#fff;color:#b3261e;border-color:#f0b7b2}
-.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}.card>.acts{position:sticky;bottom:-20px;background:var(--bg);margin:20px -20px -20px;padding:12px 20px 16px;border-top:1px solid var(--line)}.more{margin-top:18px;border:2px solid var(--line);border-radius:14px;padding:0 14px}.more[open]{padding-bottom:14px}.more>summary{min-height:52px;display:flex;align-items:center;font-weight:800;font-size:17px;cursor:pointer;list-style:none}.more>summary::-webkit-details-marker{display:none}.more>summary::before{content:"▸";margin-right:10px;transition:transform .15s}.more[open]>summary::before{transform:rotate(90deg)}.plist{display:grid;gap:8px;margin-top:12px}.plist button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--panel);text-align:left;padding:8px 16px;font-weight:700;font-size:17px}.plist button.on{border-color:var(--bar);box-shadow:0 0 0 3px var(--acc)}.plist small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}.card>.acts{position:sticky;bottom:-20px;background:var(--bg);margin:20px -20px -20px;padding:12px 20px 16px;border-top:1px solid var(--line)}.more{margin-top:18px;border:2px solid var(--line);border-radius:14px;padding:0 14px}.more[open]{padding-bottom:14px}.more>summary{min-height:52px;display:flex;align-items:center;font-weight:800;font-size:17px;cursor:pointer;list-style:none}.more>summary::-webkit-details-marker{display:none}.more>summary::before{content:"▸";margin-right:10px;transition:transform .15s}.more[open]>summary::before{transform:rotate(90deg)}.welcome{background:var(--panel);border-left:6px solid var(--acc);border-radius:12px;padding:12px 14px;margin-top:8px;font-size:15px;line-height:1.4;color:var(--ink)}.welcome b{display:block;font-size:17px;margin-bottom:4px}.plist{display:grid;gap:8px;margin-top:12px}.plist button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--panel);text-align:left;padding:8px 16px;font-weight:700;font-size:17px}.plist button.on{border-color:var(--bar);box-shadow:0 0 0 3px var(--acc)}.plist small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
 .sw{width:48px;height:48px;border-radius:12px;border:3px solid rgba(0,0,0,.15)}
 .sw.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--acc)}
 .prev{display:flex;align-items:center;gap:12px;margin-top:8px}
@@ -254,7 +254,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 
 <div class="dlg" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="st"><div class="card">
   <h2 id="st">Settings</h2>
-  <p class="hint">The main choices are here. Everything else is under “More”.</p>
+  <div class="welcome"><b>🎨 This board is fully yours to customize.</b>Change the colors, voice, button size, words and pictures to fit each child and the way you like it. Every child can have their own board. Changes save by themselves, and the main choices are right here. Everything else is under “More”.</div>
   <label>Board colors</label>
   <div class="th" id="thPick"></div>
   <label for="sGrid">Buttons per screen</label>
