@@ -342,7 +342,7 @@ const synth=window.speechSynthesis;
 function voices(){try{return synth?synth.getVoices():[]}catch(e){return[]}}
 let curU=null,warned=0,queued=0;
 function speak(text){if(!text)return;if(!synth){noSound();return}try{
-  if(queued>=2||(!synth.speaking&&!synth.pending))queued=0;if(queued>=2){synth.cancel();queued=0}if(player)player.pause();if(synth.paused)synth.resume();
+  if(!synth.speaking&&!synth.pending)queued=0;if(queued>=3){synth.cancel();queued=0}if(player)player.pause();if(synth.paused)synth.resume();
   const u=new SpeechSynthesisUtterance(text);curU=u;
   const v=voices().find(v=>v.voiceURI===S.set.voice);if(v)u.voice=v;u.lang=v?v.lang:(navigator.language||'en-US');u.rate=+S.set.rate||.9;u.pitch=+S.set.pitch||1;u.volume=1;
   let ok=false;u.onstart=()=>{ok=true};u.onend=()=>{queued=Math.max(0,queued-1)};u.onerror=e=>{queued=Math.max(0,queued-1);if(e.error!=='interrupted'&&e.error!=='canceled')noSound()};
