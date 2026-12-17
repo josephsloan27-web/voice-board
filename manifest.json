@@ -1,1 +1,30 @@
-{"name": "My Voice Board", "short_name": "Voice Board", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "background_color": "#ffffff", "theme_color": "#3b1f5c", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+{
+  "id": "./",
+  "name": "My Voice Board",
+  "short_name": "Voice Board",
+  "description": "A free, simple talking board (AAC) for children. Tap pictures to speak. Works offline, no ads, no tracking.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#3b1f5c",
+  "categories": ["education", "medical", "kids"],
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-256.png", "sizes": "256x256", "type": "image/png", "purpose": "any"},
+    {"src": "icon-384.png", "sizes": "384x384", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "screenshot-wide.webp", "sizes": "1280x800", "type": "image/webp", "form_factor": "wide", "label": "Talk page on a tablet"},
+    {"src": "screenshot-narrow.webp", "sizes": "800x1280", "type": "image/webp", "form_factor": "narrow", "label": "Talk page held upright"}
+  ]
+}
