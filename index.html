@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 input,select{font:inherit;font-size:17px;-webkit-user-select:text;user-select:text}
 
 /* sentence bar */
-header{background:var(--bar);color:var(--barink);padding:calc(8px + var(--safe-t)) 10px 8px;display:flex;gap:8px;align-items:stretch}
+header{background:var(--barbg,var(--bar));color:var(--barink);padding:calc(8px + var(--safe-t)) 10px 8px;display:flex;gap:8px;align-items:stretch}
 #strip{flex:1;display:flex;gap:6px;align-items:center;overflow-x:auto;background:#ffffff;color:#1b1424;border-radius:14px;padding:6px 8px;min-height:76px;scrollbar-width:none}
 #strip:empty::before{content:"Tap a picture to talk";color:#8a8096;padding-left:6px}
 .chip{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;height:64px;padding:2px 6px;border-radius:10px;font-weight:700;font-size:14px}
@@ -73,6 +73,7 @@ main{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px;border-top:
 #pager span{align-self:center;color:var(--muted);min-width:70px;text-align:center}
 
 /* Fitzgerald-style colours */
+.c-t{background:#b2ebe6}.c-l{background:#e3f5a8}.c-m{background:#c4f0d6}.c-s{background:#b3e3fb}.c-i{background:#c9cdf2}.c-f{background:#f7c0ef}.c-n{background:#e7cfb8}.c-k{background:#dedede}.c-d{background:#ffdf80}.c-e{background:#ffcdb8}
 .c-y{background:#fff1a8}.c-g{background:#c9efc1}.c-b{background:#c8e1ff}.c-o{background:#ffd7b0}.c-p{background:#ffd0e4}.c-w{background:#ffffff}.c-v{background:#e3d4ff}.c-r{background:#ffc4c0}
 
 /* edit bar */
@@ -137,6 +138,8 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 #grid .emptyp{grid-column:1/-1;grid-row:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--muted)}
 .emptyp>span:first-child{font-size:64px}.emptyp b{font-size:24px;color:var(--ink)}
 .prev img{max-height:80px}
+.th{display:flex;flex-wrap:wrap;gap:8px}.th button{width:64px;height:56px;border-radius:12px;border:3px solid var(--line);display:grid;place-items:end center;padding:4px;font-size:11px;font-weight:700;color:#fff}
+.th button.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--acc)}
 @media(max-height:520px){header{padding-top:calc(4px + var(--safe-t));padding-bottom:4px}#strip{min-height:50px}.hb{width:60px;font-size:12px}.hb svg{width:22px;height:22px}#say{width:72px}
  .chip{height:42px}.chip .p{font-size:20px}nav{padding-top:4px}nav button{min-height:40px;padding:4px 14px}main{padding:6px;gap:6px}#grid{gap:6px}.tile{padding:2px;gap:0;border-radius:12px}}
 @media(prefers-reduced-motion:reduce){.tile.star{animation:none}.tile,.tile:active,.tile.hit{transition:none;transform:none}#lock.hold #ring{transition:opacity .2s}}
@@ -188,7 +191,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <button class="btn" id="tPhoto">Use a photo</button><button class="btn" id="tNoPhoto">Remove photo</button>
   <input type="file" id="tFile" accept="image/*" hidden></div>
   <div class="emo" id="emo"></div>
-  <label>Colour</label>
+  <label>Button color</label>
   <div class="row" id="tCols"></div>
   <label>Voice for this button</label>
   <div class="row"><button class="btn" id="tRec">Record a voice</button><button class="btn" id="tAudio">Choose a sound file</button><input type="file" id="tAFile" accept="audio/*" hidden>
@@ -240,6 +243,8 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <div class="row"><select id="sKid" style="flex:1"></select></div>
   <div class="row" style="margin-top:8px"><button class="btn" id="kName">Rename</button><button class="btn" id="kAdd">Add another child</button><button class="btn bad" id="kDel">Delete</button></div>
   <div id="kBox" hidden class="row" style="margin-top:8px"><input type="text" id="kText" maxlength="30" autocomplete="off" style="flex:1" aria-label="Child's name"><button class="btn pri" id="kOk">OK</button></div>
+  <label>Board colors</label>
+  <div class="th" id="thPick"></div>
   <label for="sGrid">Buttons per screen</label>
   <select id="sGrid"></select>
   <label>Voice</label>
@@ -290,7 +295,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 <script>
 {
 const KEY='myvoiceboard.v1';
-const COLS={y:'People',g:'Actions',b:'Describing',o:'Things',p:'Social',v:'Places',r:'Stop / help',w:'Other'};
+const COLS={y:'People (yellow)',g:'Actions (green)',b:'Describing (blue)',o:'Things (orange)',p:'Social (pink)',v:'Places (purple)',r:'Stop / help (red)',w:'White',t:'Teal',l:'Lime',m:'Mint',s:'Sky',i:'Indigo',f:'Fuchsia',n:'Brown',k:'Gray',d:'Gold',e:'Peach'};
 const GRIDS=[[2,1],[2,2],[3,2],[4,2],[3,3],[4,3],[4,4],[5,3],[5,4],[6,4],[6,5],[6,6],[8,5]];
 const EMOJI='😀 😢 😠 😨 😴 🤒 🤕 😋 🥱 🤗 👍 👎 ✋ 👋 🙏 🛑 🆘 ❤️ ⭐ ✅ ❌ ❓ 🍎 🍌 🍇 🍓 🥕 🍕 🍔 🌭 🍟 🥪 🍝 🍗 🥛 🧃 💧 🍪 🍦 🥣 🧸 ⚽ 🏀 🎨 🧩 📚 🎵 📺 📱 🎮 🛝 🚲 🛁 🚽 🪥 🛏️ 👕 👟 🧥 🏠 🏫 🚌 🚗 🌳 🏥 🛒 👩 👨 👧 👦 👶 👵 👴 👩‍🏫 🐶 🐱 ☀️ 🌧️ ⏰ ✏️ ✂️ 🎒 💊 🩹 🧻 🔊 🔇 ⬆️ ⬇️ ➡️ 🔁'.split(' ');
 
@@ -439,6 +444,7 @@ const sayTile=t=>t.rec?playRec(t.rec,t.say||t.label):speak(t.say||t.label);
 
 /* ---------- drawing ---------- */
 function render(){
+  applyTheme();
   document.body.classList.toggle('editing',editing);document.body.classList.toggle('modeling',modeling&&!editing);
   document.body.classList.toggle('nostrip',!S.set.strip);
   const cp=page(),shown=S.pages.filter(p=>editing||!p.hide||p.id===cp.id);
@@ -653,11 +659,18 @@ function usePreset(id){const p=PRESETS.find(x=>x.id===id);if(!p)return;const s=S
   $('sVoice').value=s.voice;$('sRate').value=s.rate;$('sPitch').value=s.pitch;drawPresets();speak('Hi! This is my voice.')}
 function drawPresets(){$('vPick').innerHTML=PRESETS.map(p=>`<button data-v="${p.id}" class="${S.set.preset===p.id?'on':''}"><span aria-hidden="true">${p.pic}</span>${p.name}</button>`).join('')}
 $('vPick').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)usePreset(b.dataset.v)});
+const THEMES=[{id:'purple',name:'Purple',bar:'#3b1f5c',acc:'#ffd23f'},{id:'blue',name:'Blue',bar:'#0d47a1',acc:'#ffd23f'},{id:'teal',name:'Teal',bar:'#00695c',acc:'#ffd23f'},{id:'green',name:'Green',bar:'#1b5e20',acc:'#ffeb3b'},
+  {id:'red',name:'Red',bar:'#b71c1c',acc:'#ffd23f'},{id:'orange',name:'Orange',bar:'#d84315',acc:'#fff59d'},{id:'pink',name:'Pink',bar:'#ad1457',acc:'#fff176'},{id:'rainbow',name:'Rainbow',bar:'linear-gradient(90deg,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#8e24aa)',line:'#8e24aa',acc:'#ffd23f'},{id:'black',name:'Black',bar:'#000',line:'#5a4a70',acc:'#ffd23f',bg:'#000',dark:1}];
+function applyTheme(){const t=THEMES.find(x=>x.id===S.set.theme)||THEMES[0],r=document.documentElement.style;
+  r.setProperty('--bar',t.line||t.bar);r.setProperty('--barbg',t.bar);r.setProperty('--acc',t.acc);if(t.bg)r.setProperty('--bg',t.bg);else r.removeProperty('--bg');['ink','panel','line','muted'].forEach((k,i)=>t.dark?r.setProperty('--'+k,['#f3eefa','#211c29','#3d3448','#bdb4c9'][i]):r.removeProperty('--'+k));
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.line||t.bar)}
+function drawThemes(){$('thPick').innerHTML=THEMES.map(t=>`<button data-th="${t.id}" class="${(S.set.theme||'purple')===t.id?'on':''}" style="background:${t.bar}" aria-label="${t.name}">${t.name}</button>`).join('')}
+$('thPick').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;S.set.theme=b.dataset.th;save();applyTheme();drawThemes()});
 function fillVoices(){const vs=voices(),sel=$('sVoice');
   sel.innerHTML='<option value="">Device default voice</option>'+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');sel.value=S.set.voice||''}
 if(synth)synth.onvoiceschanged=fillVoices;
 function fillKids(){$('sKid').innerHTML=ALL.kids.map(k=>`<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('');$('sKid').value=ALL.cur;$('kDel').hidden=ALL.kids.length<2}
-function openSettings(){const s=S.set;fillVoices();drawPresets();fillKids();$('sGrid').value=GRIDS.findIndex(([c,r])=>c===s.cols&&r===s.rows);
+function openSettings(){const s=S.set;fillVoices();drawPresets();drawThemes();fillKids();$('sGrid').value=GRIDS.findIndex(([c,r])=>c===s.cols&&r===s.rows);
   $('sRate').value=s.rate;$('sPitch').value=s.pitch;$('sStrip').checked=s.strip;$('sLabels').checked=s.labels;$('sBack').checked=s.back!==false;$('sDelay').value=s.delay;$('sScan').value=s.scan||0;$('bBox').hidden=true;
   if(!synth)setSync('This browser cannot speak. Open the board in Safari (iPad) or Chrome (Android).');open('setDlg')}
 $('settings').onclick=openSettings;
