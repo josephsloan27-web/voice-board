@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob: https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>My Voice Board</title>
@@ -140,6 +140,10 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 .prev img{max-height:80px}
 .th{display:flex;flex-wrap:wrap;gap:8px}.th button{width:64px;height:56px;border-radius:12px;border:3px solid var(--line);display:grid;place-items:end center;padding:4px;font-size:11px;font-weight:700;color:#fff}
 .th button.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--acc)}
+#printArea{display:none}
+@media print{body{overflow:visible;display:block;height:auto}body>*:not(#printArea){display:none!important}#printArea{display:block}
+ .pp{break-after:page;padding:8mm}.pp h2{font-size:22pt;margin:0 0 6mm}.pg{display:grid;gap:3mm}.pg .tile{border:1.5pt solid #555;height:38mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;container-type:normal}
+ .pg .tile .p{font-size:20mm}.pg .tile img{max-height:24mm}.pg .tile .l{font-size:13pt}}
 @media(max-height:520px){header{padding-top:calc(4px + var(--safe-t));padding-bottom:4px}#strip{min-height:50px}.hb{width:60px;font-size:12px}.hb svg{width:22px;height:22px}#say{width:72px}
  .chip{height:42px}.chip .p{font-size:20px}nav{padding-top:4px}nav button{min-height:40px;padding:4px 14px}main{padding:6px;gap:6px}#grid{gap:6px}.tile{padding:2px;gap:0;border-radius:12px}}
 @media(prefers-reduced-motion:reduce){.tile.star{animation:none}.tile,.tile:active,.tile.hit{transition:none;transform:none}#lock.hold #ring{transition:opacity .2s}}
@@ -166,6 +170,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <button id="model">Teacher model</button>
   <button id="report">Word report</button>
   <button id="settings">Settings</button>
+  <button id="guide">Grown-up guide</button>
   <button id="done">Done</button>
 </div>
 
@@ -267,7 +272,11 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <p class="hint">Buttons light up one at a time. Tapping anywhere on the screen chooses the lit button.</p>
   <label>Backup</label>
   <p class="hint">Copy the board to keep it safe, or paste a copy back in. Photos stay linked to this board.</p>
-  <div class="row"><button class="btn" id="bCopy">Copy backup</button><button class="btn" id="bShow">Paste a backup</button><button class="btn bad" id="bReset">Start over</button></div>
+  <div class="row"><button class="btn pri" id="fSave">Save board file (with photos)</button><button class="btn" id="fOpen">Open board file</button><input type="file" id="fIn" accept=".json,application/json" hidden></div>
+  <p class="hint">Use a board file to move this board to another tablet, for example from school to home.</p>
+  <div class="row" style="margin-top:8px"><button class="btn" id="pPrint">Print paper boards</button></div>
+  <p class="hint">A paper copy is a good backup for when the tablet is charging or broken.</p>
+  <div class="row" style="margin-top:8px"><button class="btn" id="bCopy">Copy backup</button><button class="btn" id="bShow">Paste a backup</button><button class="btn bad" id="bReset">Start over</button></div>
   <div id="bBox" hidden><textarea id="bText" aria-label="Backup text"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" id="bLoad">Load this backup</button></div></div>
   <p class="hint" id="sync"></p>
   <p class="hint">Core page words: Universal Core vocabulary, Center for Literacy and Disability Studies, UNC Chapel Hill (CC BY 4.0). Layout and pictures are this app's own.</p>
@@ -284,6 +293,25 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <textarea id="rText" hidden aria-label="Report text"></textarea>
   <div class="acts"><button class="btn bad" id="rClear">Clear counts</button><button class="btn" id="rCopy">Copy report</button><button class="btn pri" data-close>Close</button></div>
 </div></div>
+
+<div class="dlg" id="guideDlg" role="dialog" aria-modal="true" aria-labelledby="gdt"><div class="card">
+  <h2 id="gdt">Grown-up guide</h2>
+  <label>1. Model, model, model</label>
+  <p class="hint">Children learn to talk with pictures the way they learn to talk: by watching us. Tap the buttons yourself while you talk ("Do you <b>want</b> <b>more</b>?"). Use "Teacher model" so your taps don't count in the word report. Don't wait for the child to get it right, and don't require them to tap.</p>
+  <label>2. Keep buttons in the same place</label>
+  <p class="hint">Children remember where words are, like letters on a keyboard. Hide a button instead of deleting or moving it. Add new words at the end.</p>
+  <label>3. Make it theirs</label>
+  <p class="hint">Use "Add a photo button" for real people, places, toys and food. Real photos are easiest for young children.</p>
+  <label>4. Talking with pictures helps speech</label>
+  <p class="hint">Research shows picture talking does not stop children from learning to speak. It often helps spoken words grow.</p>
+  <label>5. Keep the child in the board (iPad)</label>
+  <p class="hint">Settings, then Accessibility, then Guided Access: turn it on. Open the board and triple-click the side or Home button to lock the iPad to the board. On Android, use "App pinning" in Security settings.</p>
+  <label>6. Track progress</label>
+  <p class="hint">Open "Word report" for the most used words and new words. Copy it into notes for IEP meetings or the speech therapist.</p>
+  <div class="acts"><button class="btn pri" data-close>Got it</button></div>
+</div></div>
+
+<div id="printArea"></div>
 
 <div class="dlg" id="askDlg" role="dialog" aria-modal="true" aria-labelledby="aq"><div class="card">
   <h2 id="aq"></h2><p class="hint" id="atext"></p>
@@ -631,6 +659,22 @@ function phStore(){const label=$('phLabel').value.trim();if(!ph){toast('Take or 
   const P=S.pages.find(p=>p.id===$('phPage').value)||page(),t=T(label,'',P.id==='people'?'y':'w',$('phSay').value.trim());t.img=ph;P.tiles.push(t);S.cur=P.id;pg=Math.floor((P.tiles.length-1)/((P.cols||S.set.cols)*(P.rows||S.set.rows)));save();render();toast('Photo button saved');return true}
 $('phSave').onclick=()=>{if(phStore())close('photoDlg')};
 $('phMore').onclick=()=>{if(phStore())openPhoto()};
+$('guide').onclick=()=>open('guideDlg');
+/* board file: board + its photos in one file, to move between tablets */
+const blobToData=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
+$('fSave').onclick=async()=>{try{const out=JSON.parse(JSON.stringify(S)),photos={};
+  for(const p of out.pages)for(const t of p.tiles){if(t.img&&t.img.startsWith('idb:')&&!photos[t.img]){const d=await idbOpen();const b=await new Promise(r=>{const q=d.transaction('rec').objectStore('rec').get(t.img);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)});if(b)photos[t.img]=await blobToData(b)}}
+  out.photos=photos;out.kidName=kid().name;const blob=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=(kid().name||'board').replace(/[^\w -]/g,'')+' - voice board.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Board file saved')}
+  catch(e){toast('Saving a file is not allowed here. Use the offline app.')}};
+$('fOpen').onclick=()=>$('fIn').click();
+$('fIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=JSON.parse(await f.text());if(!Array.isArray(n.pages)||!n.pages.length)throw 0;
+  const ph=n.photos||{};for(const [id,data] of Object.entries(ph)){try{const b=await (await fetch(data)).blob();await recPut(id,b);imgUrls[id]=URL.createObjectURL(b)}catch(x){}}
+  delete n.photos;delete n.kidName;ask('Replace this board?','The board on this tablet will be replaced by the one in the file.','Replace',()=>{S=fix(n);pg=0;save();render();close('setDlg');toast('Board loaded')})}catch(x){toast('That file is not a board file')}};
+/* paper boards */
+$('pPrint').onclick=()=>{const pages=S.pages.filter(p=>p.tiles.some(t=>!t.off));
+  $('printArea').innerHTML=pages.map(p=>{const cols=p.kind==='schedule'?Math.min(p.tiles.length,4):(p.cols||S.set.cols);return`<section class="pp"><h2>${esc(p.name)}</h2><div class="pg" style="grid-template-columns:repeat(${cols},1fr)">${p.tiles.filter(t=>!t.off).map(t=>`<div class="tile c-${esc(t.c||'w')}">${face(t)}<span class="l">${esc(t.label)}</span></div>`).join('')}</div></section>`}).join('');
+  close('setDlg');setTimeout(()=>{try{window.print()}catch(e){toast('Printing is not allowed here. Use the offline app.')}},300)};
 $('done').onclick=()=>{editing=false;render();toast('Board is locked')};
 
 /* ---------- word report ---------- */
