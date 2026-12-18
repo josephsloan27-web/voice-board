@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ncSIBZNiQNaSVKvHQMsqEoW9PkzYjsAhQDPsNRT1kHU=' 'sha256-4IsJ2dmVcxSyl2VGpyf5h8n/zWQygF8n5I2MqYDKbfg='; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FS7wyFg7SdNR8FiED3v63bZ1bP5PKJmI/O+AFJw1msk=' 'sha256-4IsJ2dmVcxSyl2VGpyf5h8n/zWQygF8n5I2MqYDKbfg='; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SmileTalk</title>
@@ -102,6 +102,7 @@ main{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px;border-top:
 /* dialogs */
 .dlg{position:fixed;inset:0;background:rgba(10,6,16,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .dlg.open{display:flex}
+.agl{margin:.4em 0;padding-left:1.2em}.agl li{margin:.35em 0}.agc{display:flex;gap:.6em;align-items:center;font-weight:700;margin:.6em 0;cursor:pointer}.agc input{width:28px;height:28px;flex:none}.sos{border-left:4px solid #bf360c;padding-left:.6em}
 .card{background:var(--bg);color:var(--ink);border-radius:20px;padding:20px;width:min(560px,100%);max-height:calc(100% - 20px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .card h2{margin:0 0 12px;font-size:26px;line-height:1.1}
 .card label{display:block;font-weight:700;margin:14px 0 6px}
@@ -158,7 +159,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 .th button.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--acc)}
 #printArea{display:none}
 @media print{body{overflow:visible;display:block;height:auto}body>*:not(#printArea){display:none!important}#printArea{display:block}
- .pp{break-after:page;padding:8mm}.pp h2{font-size:22pt;margin:0 0 6mm}.pg{display:grid;gap:3mm}.pg .tile{border:1.5pt solid #555;height:38mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;container-type:normal}
+ .pp{break-after:page;padding:8mm}.pp h2{font-size:22pt;margin:0 0 6mm}.pft{font-size:9pt;color:#444;margin:4mm 0 0}.pg{display:grid;gap:3mm}.pg .tile{border:1.5pt solid #555;height:38mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;container-type:normal}
  .pg .tile .p{font-size:20mm}.pg .tile img{max-height:24mm}.pg .tile .l{font-size:13pt}}
 @media(max-height:520px){header{padding-top:calc(4px + var(--safe-t));padding-bottom:4px}#strip{min-height:50px}.hb{width:60px;font-size:12px}.hb svg{width:22px;height:22px}#say{width:72px}
  .chip{height:42px}.chip .p{font-size:20px}nav{padding-top:4px}nav button{min-height:40px;padding:4px 14px}main{padding:6px;gap:6px}#grid{gap:6px}.tile{padding:2px;gap:0;border-radius:12px}}
@@ -198,6 +199,20 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <div id="ans"></div>
   <div class="pad" id="pad"></div>
   <div class="acts"><button class="btn" data-close>Cancel</button></div>
+</div></div>
+
+<div class="dlg" id="agreeDlg" role="dialog" aria-modal="true" aria-labelledby="agt"><div class="card">
+  <h2 id="agt">Before you start</h2>
+  <p class="hint">SmileTalk is a free tool to help children communicate. Please read and agree:</p>
+  <ul class="hint agl">
+  <li><b>Not a medical device.</b> It does not diagnose or treat anything and does not replace a speech therapist.</li>
+  <li><b>Not for emergencies.</b> The help button only speaks. It does not call anyone. A grown-up must supervise.</li>
+  <li><b>Photos:</b> only add photos of people who said yes (a parent says yes for a child). Photos stay on this tablet.</li>
+  <li><b>Provided as is,</b> with no warranty. Keep a backup of your board.</li>
+  </ul>
+  <p class="hint"><a href="terms.html" target="_blank" rel="noopener noreferrer" id="agTerms">Read the full Terms of Use</a></p>
+  <label class="agc"><input type="checkbox" id="agBox"> I am an adult and I agree to the Terms of Use.</label>
+  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="agOk" disabled>I agree</button></div>
 </div></div>
 
 <div class="dlg" id="tileDlg" role="dialog" aria-modal="true" aria-labelledby="tt"><div class="card">
@@ -352,6 +367,8 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <p class="hint">Settings, then Accessibility, then Guided Access: turn it on. Open the board and triple-click the side or Home button to lock the iPad to the board. On Android, use "App pinning" in Security settings.</p>
   <label>6. Track progress</label>
   <p class="hint">Open "📊 Report" for the most used words and new words. Copy it into notes for IEP meetings or the speech therapist.</p>
+  <label>Safety</label>
+  <p class="hint sos"><b>Not for emergencies.</b> The 🆘 help button only speaks out loud. It does not call anyone. Always supervise. SmileTalk is not a medical device and does not replace a speech therapist. <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of Use</a></p>
   </div>
   <div id="guideEs" hidden lang="es">
   <label>Para empezar: 3 cosas</label>
@@ -368,6 +385,8 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <p class="hint">Ajustes, luego Accesibilidad, luego Acceso guiado: actívalo. Abre el tablero y presiona tres veces el botón lateral o de inicio para bloquear el iPad en el tablero. En Android, usa "Fijar app" en los ajustes de Seguridad.</p>
   <label>6. Sigue el progreso</label>
   <p class="hint">Abre "📊 Reporte" para ver las palabras más usadas y las nuevas. Cópialo en tus notas para las juntas del IEP o para el terapeuta del habla.</p>
+  <label>Seguridad</label>
+  <p class="hint sos"><b>No es para emergencias.</b> El botón 🆘 de ayuda solo habla en voz alta. No llama a nadie. Siempre supervise. SmileTalk no es un dispositivo médico y no reemplaza a un terapeuta del habla. <a href="terms.html" target="_blank" rel="noopener noreferrer">Términos de uso</a></p>
   </div>
   <div class="acts"><button class="btn pri" data-close>Got it</button></div>
 </div></div>
@@ -634,7 +653,7 @@ const ui=s=>isES()&&UI_ES[s]?UI_ES[s]:s;
 const pname=p=>isES()?(p.esName||esOf(p.name)||p.name):p.name;
 
 /* grown-up screens in Spanish */
-const G_ES={"🔒 This board collects nothing. Everything stays on this tablet.":"🔒 Este tablero no recopila nada. Todo se queda en esta tableta.","Privacy policy":"Política de privacidad","Accessibility":"Accesibilidad","Terms of use":"Términos de uso","Licenses":"Licencias",
+const G_ES={"Before you start":"Antes de empezar","SmileTalk is a free tool to help children communicate. Please read and agree:":"SmileTalk es una herramienta gratis para ayudar a los niños a comunicarse. Lea y acepte:","Not a medical device.":"No es un dispositivo médico.","It does not diagnose or treat anything and does not replace a speech therapist.":"No diagnostica ni trata nada y no reemplaza a un terapeuta del habla.","Not for emergencies.":"No es para emergencias.","The help button only speaks. It does not call anyone. A grown-up must supervise.":"El botón de ayuda solo habla. No llama a nadie. Un adulto debe supervisar.","Photos:":"Fotos:","only add photos of people who said yes (a parent says yes for a child). Photos stay on this tablet.":"solo agregue fotos de personas que dieron permiso (un padre da permiso por un niño). Las fotos se quedan en esta tableta.","Provided as is,":"Se ofrece tal cual,","with no warranty. Keep a backup of your board.":"sin garantía. Guarde una copia de su tablero.","Read the full Terms of Use":"Leer los Términos de uso completos","I am an adult and I agree to the Terms of Use.":"Soy adulto y acepto los Términos de uso.","I agree":"Acepto","SmileTalk. Not for emergencies: this board does not call for help. Supervise children.":"SmileTalk. No es para emergencias: este tablero no pide ayuda. Supervise a los niños.","🔒 This board collects nothing. Everything stays on this tablet.":"🔒 Este tablero no recopila nada. Todo se queda en esta tableta.","Privacy policy":"Política de privacidad","Accessibility":"Accesibilidad","Terms of use":"Términos de uso","Licenses":"Licencias",
 "✏️ Tap any button to change it":"✏️ Toca un botón para cambiarlo","📷 Add photo":"📷 Agregar foto","📄 Pages":"📄 Páginas","🧑‍🏫 Model":"🧑‍🏫 Modelar","📊 Report":"📊 Reporte","⚙️ Settings":"⚙️ Ajustes","❓ Help":"❓ Ayuda","✅ Done":"✅ Listo",
 "Teacher modeling: point and say each word. These taps are not counted in the report.":"Modelado del maestro: señala y di cada palabra. Estos toques no cuentan en el reporte.","Stop modeling":"Dejar de modelar",
 "Grown-ups only":"Solo adultos","OK":"OK","Cancel":"Cancelar","Change button":"Cambiar botón","New button":"Botón nuevo","This is how the button will look.":"Así se verá el botón.","Word on the button":"Palabra en el botón",
@@ -824,8 +843,16 @@ function openGate(){if(editing){editing=false;render();return}if(modeling){model
   $('gtext').textContent=tr(`To change the board, type the answer: ${a} + ${b}`);$('ans').textContent='';open('gate')}
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
 $('pad').addEventListener('click',e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;
-  if(k==='⌫')typed=typed.slice(0,-1);else if(k==='OK'){if(typed===want){gateMiss=0;close('gate');editing=true;render();toast('Grown-up mode is on')}else{typed='';gateMiss++;if(gateMiss>=3){gateMiss=0;gateWait=Date.now()+60000;close('gate');toast('Please ask a grown-up. Try again in a minute.')}else{toast('Not quite. Try again.');openGate()}}}else if(typed.length<3)typed+=k;
+  if(k==='⌫')typed=typed.slice(0,-1);else if(k==='OK'){if(typed===want){gateMiss=0;close('gate');agreed()?grownOn():openAgree()}else{typed='';gateMiss++;if(gateMiss>=3){gateMiss=0;gateWait=Date.now()+60000;close('gate');toast('Please ask a grown-up. Try again in a minute.')}else{toast('Not quite. Try again.');openGate()}}}else if(typed.length<3)typed+=k;
   $('ans').textContent=typed});
+
+/* terms agreement: asked once per tablet, kept with date and version */
+const TERMS_V='2026-12-18',AGK='smiletalk.terms';
+function agreed(){try{const a=JSON.parse(localStorage.getItem(AGK)||'null');return!!(a&&a.v===TERMS_V)}catch(e){return false}}
+function grownOn(){editing=true;render();toast('Grown-up mode is on')}
+function openAgree(){$('agBox').checked=false;$('agOk').disabled=true;open('agreeDlg')}
+$('agBox').addEventListener('change',()=>{$('agOk').disabled=!$('agBox').checked});
+$('agOk').addEventListener('click',()=>{if(!$('agBox').checked)return;try{localStorage.setItem(AGK,JSON.stringify({v:TERMS_V,at:new Date().toISOString()}))}catch(e){}close('agreeDlg');grownOn()});
 
 /* ---------- dialogs ---------- */
 function open(id){grownUI();$(id).classList.add('open')}
@@ -958,7 +985,7 @@ $('fIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
   delete n.photos;delete n.kidName;ask('Replace this board?','The board on this tablet will be replaced by the one in the file.','Replace',()=>{S=fix(n);pg=0;save();render();close('setDlg');toast('Board loaded')})}catch(x){toast('That file is not a board file')}};
 /* paper boards */
 $('pPrint').onclick=()=>{const pages=S.pages.filter(p=>p.tiles.some(t=>!t.off));
-  $('printArea').innerHTML=pages.map(p=>{const cols=p.kind==='schedule'?Math.min(p.tiles.length,4):(p.cols||S.set.cols);return`<section class="pp"><h2>${esc(pname(p))}</h2><div class="pg" style="grid-template-columns:repeat(${cols},1fr)">${p.tiles.filter(t=>!t.off).map(t=>`<div class="tile c-${esc(t.c||'w')}">${face(t)}<span class="l">${esc(lbl(t,p.id))}</span></div>`).join('')}</div></section>`}).join('');
+  $('printArea').innerHTML=pages.map(p=>{const cols=p.kind==='schedule'?Math.min(p.tiles.length,4):(p.cols||S.set.cols);return`<section class="pp"><h2>${esc(pname(p))}</h2><div class="pg" style="grid-template-columns:repeat(${cols},1fr)">${p.tiles.filter(t=>!t.off).map(t=>`<div class="tile c-${esc(t.c||'w')}">${face(t)}<span class="l">${esc(lbl(t,p.id))}</span></div>`).join('')}</div><p class="pft">${esc(tr('SmileTalk. Not for emergencies: this board does not call for help. Supervise children.'))}</p></section>`}).join('');
   close('setDlg');setTimeout(()=>{try{window.print()}catch(e){toast('Printing is not allowed here. Use the offline app.')}},300)};
 $('done').onclick=()=>{editing=false;render();toast('Board is locked')};
 
