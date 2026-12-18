@@ -8,6 +8,8 @@ head_links=('<link rel="manifest" href="manifest.json">\n<link rel="icon" href="
  '<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">\n<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png">\n'
  '<link rel="apple-touch-icon" sizes="120x120" href="icon-120.png">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n'
  '<meta name="description" content="A free, simple talking board for children. Tap pictures to speak. Works offline, no ads, no tracking.">\n'
+ '<meta property="og:type" content="website">\n<meta property="og:title" content="My Voice Board">\n<meta property="og:description" content="Tap a picture. Say it out loud. A free talking board for kids, in English and Español.">\n'
+ '<meta property="og:url" content="https://josephsloan27-web.github.io/voice-board/">\n<meta property="og:image" content="https://josephsloan27-web.github.io/voice-board/share.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="My Voice Board logo with the words: Tap a picture. Say it out loud.">\n<meta name="twitter:card" content="summary_large_image">\n'
  '<link rel="preload" href="font-400.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="preload" href="font-700.woff2" as="font" type="font/woff2" crossorigin>\n'
  "<style>@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(font-400.woff2) format('woff2')}"
  "@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(font-700.woff2) format('woff2')}</style>")
