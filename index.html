@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1JMMTcq1dCmX1vJA0brWKoG1Xzgoto/Cdc/rkfJk4KU=' 'sha256-4IsJ2dmVcxSyl2VGpyf5h8n/zWQygF8n5I2MqYDKbfg='; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0qaA/Pj/Yc/UfvEfd7uoHzn92nMrWDCSdpucL1hUv0Y=' 'sha256-4IsJ2dmVcxSyl2VGpyf5h8n/zWQygF8n5I2MqYDKbfg='; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>My Voice Board</title>
@@ -552,7 +552,8 @@ function setSync(t){$('sync').textContent=t}
 let idb=null;const urls={};
 function idbOpen(){if(idb)return idb;idb=new Promise((res,rej)=>{try{const r=indexedDB.open('voiceboard',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return idb}
 async function recPut(id,blob){const d=await idbOpen();return new Promise((res,rej)=>{const tx=d.transaction('rec','readwrite');tx.objectStore('rec').put(blob,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
-async function recGet(id){if(urls[id])return urls[id];const d=await idbOpen();return new Promise(res=>{const q=d.transaction('rec').objectStore('rec').get(id);q.onsuccess=()=>{res(q.result?(urls[id]=URL.createObjectURL(q.result)):null)};q.onerror=()=>res(null)})}
+async function recBlob(id){const d=await idbOpen();return new Promise(res=>{const q=d.transaction('rec').objectStore('rec').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}
+async function recGet(id){if(urls[id])return urls[id];const b=await recBlob(id);return b?(urls[id]=URL.createObjectURL(b)):null}
 let player=null;
 async function playRec(id,fallback){try{const u=await recGet(id);if(!u)throw 0;synth&&synth.cancel();if(player)player.pause();player=new Audio(u);await player.play()}catch(e){speak(fallback)}}
 
@@ -707,8 +708,7 @@ function render(){
   if(cp.kind==='keys'){drawKeys(g);$('pager').classList.remove('show');drawStrip();scanReset();return}
   g.className='';
   let cols=cp.cols||S.set.cols,rows=cp.rows||S.set.rows;const vw=innerWidth,vh=innerHeight;if(vw<600&&vh>vw&&cols>rows)[cols,rows]=[rows,cols];if(vw<520&&cols>4)cols=4;const per=cols*rows;
-  const vis=editing?cp.tiles:cp.tiles;
-  const list=editing?[...vis,{add:1}]:vis;
+  const list=editing?[...cp.tiles,{add:1}]:cp.tiles;
   const pages=Math.max(1,Math.ceil(list.length/per));if(pg>=pages)pg=pages-1;
   g.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;g.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;
   const slice=list.slice(pg*per,pg*per+per);
@@ -945,9 +945,9 @@ $('guide').onclick=()=>open('guideDlg');
 /* board file: board + its photos in one file, to move between tablets */
 const blobToData=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
 $('fSave').onclick=async()=>{try{const out=JSON.parse(JSON.stringify(S)),photos={};
-  for(const p of out.pages)for(const t of p.tiles){if(t.img&&t.img.startsWith('idb:')&&!photos[t.img]){const d=await idbOpen();const b=await new Promise(r=>{const q=d.transaction('rec').objectStore('rec').get(t.img);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)});if(b)photos[t.img]=await blobToData(b)}}
+  for(const p of out.pages)for(const t of p.tiles){if(t.img&&t.img.startsWith('idb:')&&!photos[t.img]){const b=await recBlob(t.img);if(b)photos[t.img]=await blobToData(b)}}
   out.photos=photos;out.kidName=kid().name;const json=JSON.stringify(out),fname=(kid().name||'board').replace(/[^\w -]/g,'')+' - voice board.json';
-  if(window.claude&&claude.use){const dl=await claude.use('downloads').catch(()=>null);if(dl){try{await dl.save({filename:fname,data:json});toast('Board file saved')}catch(e){toast('Board file not saved')}return}}
+  if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads').catch(()=>null);if(dl){try{await dl.save({filename:fname,data:json});toast('Board file saved')}catch(e){toast('Board file not saved')}return}}
   const blob=new Blob([json],{type:'application/json'}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Board file saved')}
   catch(e){toast('Saving a file is not allowed here. Use the offline app.')}};
