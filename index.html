@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wKRvcHpBdK1t/xQqGpX9k2QLsotJQC8rrMCTwk4btTc=' 'sha256-4IsJ2dmVcxSyl2VGpyf5h8n/zWQygF8n5I2MqYDKbfg='; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SfmsPd4J3iyMxBu5+8EV7NOUP/J9FpTkMrkoJh6QxN0=' 'sha256-4IsJ2dmVcxSyl2VGpyf5h8n/zWQygF8n5I2MqYDKbfg='; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SmileTalk</title>
@@ -198,7 +198,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <p class="hint" id="gtext"></p>
   <div id="ans"></div>
   <div class="pad" id="pad"></div>
-  <div class="acts"><button class="btn" data-close>Cancel</button></div>
+  <div class="acts"><button class="btn" id="gForgot" hidden>Forgot PIN?</button><button class="btn" data-close>Cancel</button></div>
 </div></div>
 
 <div class="dlg" id="agreeDlg" role="dialog" aria-modal="true" aria-labelledby="agt"><div class="card">
@@ -323,6 +323,12 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <label for="sScan">Scanning, for children who find pointing hard</label>
   <select id="sScan"><option value="0">Off</option><option value="1200">On, fast</option><option value="2000">On, medium</option><option value="3000">On, slow</option></select>
   <p class="hint">Buttons light up one at a time. Tapping anywhere on the screen chooses the lit button.</p>
+  </details>
+  <details class="more"><summary>Grown-up lock</summary>
+  <p class="hint">To open grown-up mode, hold ⚙️ Settings for 2 seconds. Then answer a math question, or type your own PIN.</p>
+  <p class="hint" id="pinNow"></p>
+  <div class="row"><button class="btn" id="pinSet">Set a PIN</button><button class="btn" id="pinOff" hidden>Turn off PIN</button></div>
+  <p class="hint">A 4-number PIN stops older kids too. It is kept only on this tablet. Forgot it? A harder math question turns it off.</p>
   </details>
   <details class="more"><summary>Save, print and backup</summary>
   <p class="hint">Copy the board to keep it safe, or paste a copy back in. Photos stay linked to this board.</p>
@@ -694,10 +700,13 @@ const G_ES={"Contact:":"Contacto:","Before you start":"Antes de empezar","SmileT
 "Clear the word report?":"¿Borrar el reporte de palabras?","The counts for this child go back to zero.":"Los conteos de este niño vuelven a cero.","Clear":"Borrar","Delete this child’s board?":"¿Borrar el tablero de este niño?","Start over?":"¿Empezar de nuevo?",
 "Girl":"Niña","Boy":"Niño","Little girl":"Niña pequeña","Little boy":"Niño pequeño","Teen girl":"Adolescente (ella)","Teen boy":"Adolescente (él)","Woman":"Mujer","Man":"Hombre","US":"EE. UU.","British":"británico","slower":"más lento",
 "Purple":"Morado","Blue":"Azul","Teal":"Turquesa","Green":"Verde","Red":"Rojo","Orange":"Naranja","Pink":"Rosa","Rainbow":"Arcoíris","Black":"Negro",
-"This puts back the starting pages for this child and removes your changes.":"Esto regresa las páginas de inicio para este niño y quita tus cambios."};
+"This puts back the starting pages for this child and removes your changes.":"Esto regresa las páginas de inicio para este niño y quita tus cambios.",
+"Forgot PIN?":"¿Olvidó el PIN?","Grown-up lock":"Candado para adultos","To open grown-up mode, hold ⚙️ Settings for 2 seconds. Then answer a math question, or type your own PIN.":"Para abrir el modo adulto, mantén presionado ⚙️ Ajustes 2 segundos. Luego responde una pregunta de matemáticas o escribe tu PIN.","Set a PIN":"Poner un PIN","Change PIN":"Cambiar el PIN","Turn off PIN":"Quitar el PIN","A 4-number PIN stops older kids too. It is kept only on this tablet. Forgot it? A harder math question turns it off.":"Un PIN de 4 números también detiene a niños más grandes. Solo se guarda en esta tableta. ¿Lo olvidó? Una pregunta de matemáticas más difícil lo quita.",
+"Now: a math question opens grown-up mode.":"Ahora: una pregunta de matemáticas abre el modo adulto.","Now: your PIN opens grown-up mode.":"Ahora: tu PIN abre el modo adulto.","Type the grown-up PIN":"Escribe el PIN de adulto","Type a new 4-number PIN":"Escribe un PIN nuevo de 4 números","Type the same PIN again":"Escribe el mismo PIN otra vez","Use 4 numbers":"Usa 4 números","The PINs did not match. Try again.":"Los PIN no coinciden. Inténtalo otra vez.","PIN saved":"PIN guardado","PIN turned off":"PIN quitado"};
 const tr=s=>{if(!isES()||s==null)return s;s=String(s);if(G_ES[s])return G_ES[s];let m;
   if(m=s.match(/^(\d+) buttons \((\d+) across, (\d+) down\)$/))return`${m[1]} botones (${m[2]} de ancho, ${m[3]} de alto)`;
   if(m=s.match(/^To change the board, type the answer: (\d+) \+ (\d+)$/))return`Para cambiar el tablero, escribe la respuesta: ${m[1]} + ${m[2]}`;
+  if(m=s.match(/^To turn off the PIN, type the answer: (\d+) × (\d+)$/))return`Para quitar el PIN, escribe la respuesta: ${m[1]} × ${m[2]}`;
   if(m=s.match(/^Now on: (.*)$/))return'Ahora en: '+m[1];
   if(m=s.match(/^Board: (.*)$/))return'Tablero: '+m[1];
   if(m=s.match(/^“(.*)” will be removed from this page\.$/))return`“${m[1]}” se quitará de esta página.`;
@@ -837,14 +846,36 @@ L.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefau
 L.addEventListener('contextmenu',e=>e.preventDefault());
 let want='',typed='';
 let gateMiss=0,gateWait=0;
+const PINK='smiletalk.pin';let gMode='sum',pin1='',pinBack=false;
+const pinHash=p=>{let h=2166136261;for(const c of'smiletalk:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
+const pinGet=()=>{try{return localStorage.getItem(PINK)||''}catch(e){return''}};
+function gateShow(m,txt){gMode=m;typed='';$('gtext').textContent=tr(txt);$('ans').textContent='';$('gForgot').hidden=m!=='pin';open('gate')}
 function openGate(){if(editing){editing=false;render();return}if(modeling){modeling=false;render();return}
   if(Date.now()<gateWait){toast('Please ask a grown-up. Try again in a minute.');return}
-  const a=6+Math.floor(Math.random()*7),b=4+Math.floor(Math.random()*8);want=String(a+b);typed='';
-  $('gtext').textContent=tr(`To change the board, type the answer: ${a} + ${b}`);$('ans').textContent='';open('gate')}
+  if(pinGet()){gateShow('pin','Type the grown-up PIN');return}
+  const a=6+Math.floor(Math.random()*7),b=4+Math.floor(Math.random()*8);want=String(a+b);
+  gateShow('sum',`To change the board, type the answer: ${a} + ${b}`)}
+function gateForgot(){const a=12+Math.floor(Math.random()*8),b=3+Math.floor(Math.random()*7);want=String(a*b);gateShow('forgot',`To turn off the PIN, type the answer: ${a} × ${b}`)}
+$('gForgot').addEventListener('click',gateForgot);
+function gateMissed(retry){typed='';gateMiss++;if(gateMiss>=3){gateMiss=0;gateWait=Date.now()+60000;close('gate');toast('Please ask a grown-up. Try again in a minute.')}else{toast('Not quite. Try again.');retry()}}
+function gateIn(){gateMiss=0;close('gate');agreed()?grownOn():openAgree()}
+function pinUI(){const on=!!pinGet();$('pinNow').textContent=tr(on?'Now: your PIN opens grown-up mode.':'Now: a math question opens grown-up mode.');$('pinSet').textContent=tr(on?'Change PIN':'Set a PIN');$('pinOff').hidden=!on}
+function pinDone(){close('gate');if(pinBack){pinBack=false;pinUI();open('setDlg')}}
+$('pinSet').addEventListener('click',()=>{pinBack=true;close('setDlg');gateShow('set1','Type a new 4-number PIN')});
+$('pinOff').addEventListener('click',()=>{try{localStorage.removeItem(PINK)}catch(e){}pinUI();toast('PIN turned off')});
+$('gate').addEventListener('click',e=>{if(e.target.closest('[data-close]')&&pinBack){pinBack=false;setTimeout(()=>{pinUI();open('setDlg')},0)}});
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
 $('pad').addEventListener('click',e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;
-  if(k==='⌫')typed=typed.slice(0,-1);else if(k==='OK'){if(typed===want){gateMiss=0;close('gate');agreed()?grownOn():openAgree()}else{typed='';gateMiss++;if(gateMiss>=3){gateMiss=0;gateWait=Date.now()+60000;close('gate');toast('Please ask a grown-up. Try again in a minute.')}else{toast('Not quite. Try again.');openGate()}}}else if(typed.length<3)typed+=k;
-  $('ans').textContent=typed});
+  const pm=gMode==='pin'||gMode==='set1'||gMode==='set2';
+  if(k==='⌫')typed=typed.slice(0,-1);
+  else if(k==='OK'){
+    if(gMode==='sum'){if(typed===want)gateIn();else gateMissed(openGate)}
+    else if(gMode==='pin'){if(pinHash(typed)===pinGet())gateIn();else gateMissed(()=>gateShow('pin','Type the grown-up PIN'))}
+    else if(gMode==='forgot'){if(typed===want){try{localStorage.removeItem(PINK)}catch(e){}toast('PIN turned off');gateIn()}else gateMissed(gateForgot)}
+    else if(gMode==='set1'){if(typed.length!==4){typed='';toast('Use 4 numbers')}else{pin1=typed;gateShow('set2','Type the same PIN again')}}
+    else if(gMode==='set2'){if(typed===pin1){try{localStorage.setItem(PINK,pinHash(typed))}catch(e){}pin1='';toast('PIN saved');pinDone()}else{pin1='';toast('The PINs did not match. Try again.');gateShow('set1','Type a new 4-number PIN')}}
+  }else if(typed.length<(pm||gMode==='forgot'?4:3))typed+=k;
+  $('ans').textContent=pm?'•'.repeat(typed.length):typed});
 
 /* terms agreement: asked once per tablet, kept with date and version */
 const TERMS_V='2026-12-18',AGK='smiletalk.terms';
@@ -1044,7 +1075,7 @@ function fillVoices(){const vs=voices(),sel=$('sVoice');
 if(synth)synth.onvoiceschanged=fillVoices;
 function fillKids(){$('sKid').innerHTML=ALL.kids.map(k=>`<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('');$('sKid').value=ALL.cur;$('kDel').hidden=ALL.kids.length<2}
 function openSettings(){const s=S.set;fillVoices();drawPresets();drawThemes();drawLang();fillKids();$('sGrid').value=GRIDS.findIndex(([c,r])=>c===s.cols&&r===s.rows);
-  $('sRate').value=s.rate;$('sPitch').value=s.pitch;$('sStrip').checked=s.strip;$('sLabels').checked=s.labels;$('sBack').checked=s.back!==false;$('sDelay').value=s.delay;$('sScan').value=s.scan||0;$('bBox').hidden=true;
+  $('sRate').value=s.rate;$('sPitch').value=s.pitch;$('sStrip').checked=s.strip;$('sLabels').checked=s.labels;$('sBack').checked=s.back!==false;$('sDelay').value=s.delay;$('sScan').value=s.scan||0;$('bBox').hidden=true;pinUI();
   if(!synth)setSync('This browser cannot speak. Open the board in Safari (iPad) or Chrome (Android).');open('setDlg')}
 $('settings').onclick=openSettings;
 const setv=()=>{const s=S.set,g=GRIDS[+$('sGrid').value]||[4,3];s.cols=g[0];s.rows=g[1];if(s.voice!==$('sVoice').value||s.rate!==+$('sRate').value||s.pitch!==+$('sPitch').value)s.preset='';s.voice=$('sVoice').value;s.rate=+$('sRate').value;s.pitch=+$('sPitch').value;
