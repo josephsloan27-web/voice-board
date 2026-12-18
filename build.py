@@ -1,7 +1,7 @@
 import re,sys
 src=open('/mnt/project-files/talk-board/index.html').read()
 D='/mnt/project-files/talk-board-offline/'
-csp=("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+csp=("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' __HASHES__; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; "
      "font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'\">\n"
      "<meta name=\"referrer\" content=\"no-referrer\">")
 head_links=('<link rel="manifest" href="manifest.json">\n<link rel="icon" href="favicon.ico" sizes="48x48">\n<link rel="icon" href="icon.svg" type="image/svg+xml">\n'
@@ -14,12 +14,16 @@ head_links=('<link rel="manifest" href="manifest.json">\n<link rel="icon" href="
  "<style>@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(font-400.woff2) format('woff2')}"
  "@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(font-700.woff2) format('woff2')}</style>")
 t=src
-t=t.replace('<link rel="preconnect" href="https://fonts.googleapis.com">\n','')
-t=t.replace('<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">',head_links)
-assert 'fonts.googleapis' not in t
+i0=t.find('<style id="fonts">');i1=t.find('</style>',i0)+8;assert i0>0
+t=t[:i0]+head_links+t[i1:]
+assert 'fonts.googleapis' not in t and 'data:font' not in t
 t=t.replace('<meta charset="utf-8">','<meta charset="utf-8">\n'+csp,1)
 i=t.rfind('</body>')
-t=t[:i]+'<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>\n'+t[i:]
+t=t[:i]+'<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}</script>\n'+t[i:]
+import hashlib,base64
+hs=["'sha256-%s'"%base64.b64encode(hashlib.sha256(m.encode()).digest()).decode() for m in re.findall(r'<script>(.*?)</script>',t,flags=re.S)]
+assert len(hs)>=2 and '<script ' not in t.replace('<script type="module"','')
+t=t.replace('__HASHES__',' '.join(hs),1)
 open(D+'index.html','w').write(t)
 v=int(sys.argv[1])
 files=['./','index.html','manifest.json','favicon.ico','icon.svg','icon-120.png','icon-152.png','icon-167.png','icon-180.png','icon-192.png','icon-256.png','icon-384.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png','font-400.woff2','font-700.woff2']
