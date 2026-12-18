@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3KF3LQpFQAF/dFKi2OC9CRG64FZ4PnKbrBCAA+0IdTE=' 'sha256-4IsJ2dmVcxSyl2VGpyf5h8n/zWQygF8n5I2MqYDKbfg='; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ncSIBZNiQNaSVKvHQMsqEoW9PkzYjsAhQDPsNRT1kHU=' 'sha256-4IsJ2dmVcxSyl2VGpyf5h8n/zWQygF8n5I2MqYDKbfg='; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>My Voice Board</title>
+<title>SmileTalk</title>
 <meta name="claude:search" content="A picture talking board for children who communicate with pictures (AAC). Tapping a picture button speaks its word aloud and adds it to a sentence bar that can be spoken as a whole. A grown-up unlocks an edit mode to add words, photos, pages, grid size and voice settings. Similar to a speech-generating device or communication board app for tablets.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Voice Board">
+<meta name="apple-mobile-web-app-title" content="SmileTalk">
 <meta name="theme-color" content="#3b1f5c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -21,13 +21,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="A free, simple talking board for children. Tap pictures to speak. Works offline, no ads, no tracking.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="My Voice Board">
+<meta property="og:title" content="SmileTalk">
 <meta property="og:description" content="Tap a picture. Say it out loud. A free talking board for kids, in English and Español.">
 <meta property="og:url" content="https://josephsloan27-web.github.io/voice-board/">
 <meta property="og:image" content="https://josephsloan27-web.github.io/voice-board/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="My Voice Board logo with the words: Tap a picture. Say it out loud.">
+<meta property="og:image:alt" content="SmileTalk logo with the words: Tap a picture. Say it out loud.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="font-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -319,7 +319,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <div id="bBox" hidden><textarea id="bText" aria-label="Backup text"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" id="bLoad">Load this backup</button></div></div>
   </details>
   <p class="hint" id="sync"></p>
-  <p class="hint">🔒 This board collects nothing. Everything stays on this tablet. <a href="privacy.html" target="_blank" rel="noopener noreferrer" id="privLink">Privacy policy</a> · <a href="accessibility.html" target="_blank" rel="noopener noreferrer" id="accLink">Accessibility</a></p>
+  <p class="hint">🔒 This board collects nothing. Everything stays on this tablet. <a href="privacy.html" target="_blank" rel="noopener noreferrer" id="privLink">Privacy policy</a> · <a href="accessibility.html" target="_blank" rel="noopener noreferrer" id="accLink">Accessibility</a> · <a href="terms.html" target="_blank" rel="noopener noreferrer">Terms of use</a> · <a href="licenses.html" target="_blank" rel="noopener noreferrer">Licenses</a></p>
   <p class="hint">Core page words: Universal Core vocabulary, Center for Literacy and Disability Studies, UNC Chapel Hill (CC BY 4.0). Emoji pictures: Twemoji by Twitter, Inc. and contributors (CC-BY 4.0). Other drawings and layout are this app's own.</p>
   <div class="acts"><button class="btn pri" data-close>Close</button></div>
 </div></div>
@@ -634,7 +634,7 @@ const ui=s=>isES()&&UI_ES[s]?UI_ES[s]:s;
 const pname=p=>isES()?(p.esName||esOf(p.name)||p.name):p.name;
 
 /* grown-up screens in Spanish */
-const G_ES={"🔒 This board collects nothing. Everything stays on this tablet.":"🔒 Este tablero no recopila nada. Todo se queda en esta tableta.","Privacy policy":"Política de privacidad","Accessibility":"Accesibilidad",
+const G_ES={"🔒 This board collects nothing. Everything stays on this tablet.":"🔒 Este tablero no recopila nada. Todo se queda en esta tableta.","Privacy policy":"Política de privacidad","Accessibility":"Accesibilidad","Terms of use":"Términos de uso","Licenses":"Licencias",
 "✏️ Tap any button to change it":"✏️ Toca un botón para cambiarlo","📷 Add photo":"📷 Agregar foto","📄 Pages":"📄 Páginas","🧑‍🏫 Model":"🧑‍🏫 Modelar","📊 Report":"📊 Reporte","⚙️ Settings":"⚙️ Ajustes","❓ Help":"❓ Ayuda","✅ Done":"✅ Listo",
 "Teacher modeling: point and say each word. These taps are not counted in the report.":"Modelado del maestro: señala y di cada palabra. Estos toques no cuentan en el reporte.","Stop modeling":"Dejar de modelar",
 "Grown-ups only":"Solo adultos","OK":"OK","Cancel":"Cancelar","Change button":"Cambiar botón","New button":"Botón nuevo","This is how the button will look.":"Así se verá el botón.","Word on the button":"Palabra en el botón",
@@ -947,7 +947,7 @@ $('guide').onclick=()=>open('guideDlg');
 const blobToData=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
 $('fSave').onclick=async()=>{try{const out=JSON.parse(JSON.stringify(S)),photos={};
   for(const p of out.pages)for(const t of p.tiles){if(t.img&&t.img.startsWith('idb:')&&!photos[t.img]){const b=await recBlob(t.img);if(b)photos[t.img]=await blobToData(b)}}
-  out.photos=photos;out.kidName=kid().name;const json=JSON.stringify(out),fname=(kid().name||'board').replace(/[^\w -]/g,'')+' - voice board.json';
+  out.photos=photos;out.kidName=kid().name;const json=JSON.stringify(out),fname=(kid().name||'board').replace(/[^\w -]/g,'')+' - SmileTalk board.json';
   if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads').catch(()=>null);if(dl){try{await dl.save({filename:fname,data:json});toast('Board file saved')}catch(e){toast('Board file not saved')}return}}
   const blob=new Blob([json],{type:'application/json'}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Board file saved')}

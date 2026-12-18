@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "My Voice Board",
-  "short_name": "Voice Board",
+  "name": "SmileTalk",
+  "short_name": "SmileTalk",
   "description": "A free, simple talking board (AAC) for children. Tap pictures to speak. Works offline, no ads, no tracking.",
   "lang": "en",
   "dir": "ltr",

@@ -1,4 +1,4 @@
-# My Voice Board
+# SmileTalk
 
 A simple picture talking board (AAC) for children ages 4 to 7. Works on iPad (Safari) and Android tablets (Chrome), offline once installed.
 
