@@ -102,7 +102,7 @@ main{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px;border-top:
 .btn{min-height:48px;padding:0 18px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-weight:700}
 .btn.pri{background:var(--bar);color:#fff;border-color:var(--bar)}
 .btn.bad{background:#fff;color:#b3261e;border-color:#f0b7b2}
-.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}.card>.acts{position:sticky;bottom:-20px;background:var(--bg);margin:20px -20px -20px;padding:12px 20px 16px;border-top:1px solid var(--line)}.more{margin-top:18px;border:2px solid var(--line);border-radius:14px;padding:0 14px}.more[open]{padding-bottom:14px}.more>summary{min-height:52px;display:flex;align-items:center;font-weight:800;font-size:17px;cursor:pointer;list-style:none}.more>summary::-webkit-details-marker{display:none}.more>summary::before{content:"▸";margin-right:10px;transition:transform .15s}.more[open]>summary::before{transform:rotate(90deg)}.welcome{background:var(--panel);border-left:6px solid var(--acc);border-radius:12px;padding:12px 14px;margin-top:8px;font-size:15px;line-height:1.4;color:var(--ink)}.welcome b{display:block;font-size:17px;margin-bottom:4px}#langBtn .lg{font-size:26px;line-height:1;display:block}#langBtn{min-width:84px}.vp .bub{font-size:22px!important;font-weight:900;background:var(--acc);color:#1b1424;border-radius:14px;padding:4px 10px}.plist{display:grid;gap:8px;margin-top:12px}.plist button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--panel);text-align:left;padding:8px 16px;font-weight:700;font-size:17px}.plist button.on{border-color:var(--bar);box-shadow:0 0 0 3px var(--acc)}.plist small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}.card>.acts{position:sticky;bottom:-20px;background:var(--bg);margin:20px -20px -20px;padding:12px 20px 16px;border-top:1px solid var(--line)}.more{margin-top:18px;border:2px solid var(--line);border-radius:14px;padding:0 14px}.more[open]{padding-bottom:14px}.more>summary{min-height:52px;display:flex;align-items:center;font-weight:800;font-size:17px;cursor:pointer;list-style:none}.more>summary::-webkit-details-marker{display:none}.more>summary::before{content:"▸";margin-right:10px;transition:transform .15s}.more[open]>summary::before{transform:rotate(90deg)}.welcome{background:var(--panel);border-left:6px solid var(--acc);border-radius:12px;padding:12px 14px;margin-top:8px;font-size:15px;line-height:1.4;color:var(--ink)}.welcome b{display:block;font-size:17px;margin-bottom:4px}#langBtn .lg{font-size:26px;line-height:1;display:block}#langBtn{min-width:84px}#langBtn{background:rgba(255,255,255,.14);border-radius:14px}.vp .bub{font-size:22px!important;font-weight:900;background:var(--acc);color:#1b1424;border-radius:14px;padding:4px 10px}.plist{display:grid;gap:8px;margin-top:12px}.plist button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--panel);text-align:left;padding:8px 16px;font-weight:700;font-size:17px}.plist button.on{border-color:var(--bar);box-shadow:0 0 0 3px var(--acc)}.plist small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
 .sw{width:48px;height:48px;border-radius:12px;border:3px solid rgba(0,0,0,.15)}
 .sw.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--acc)}
 .prev{display:flex;align-items:center;gap:12px;margin-top:8px}
@@ -132,7 +132,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
 #who{font-size:14px;margin-right:8px}
 .bar{display:grid;grid-template-columns:minmax(0,9em) 1fr 3em;gap:8px;align-items:center;margin:4px 0}
 .bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{display:block;height:18px;border-radius:6px;background:var(--bar)}.bar b{text-align:end}
-@media(max-width:600px){.hb{width:58px;font-size:12px}#say{width:70px}#strip{min-height:64px}.chip{height:54px;min-width:48px}}
+@media(max-width:600px){header{flex-wrap:wrap;justify-content:space-between}#strip{flex:1 1 100%}.hb{flex:1}.hb{width:58px;font-size:12px}#say{width:70px}#strip{min-height:64px}.chip{height:54px;min-width:48px}}
 .vp{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
 .vp button{min-height:88px;line-height:1.15;border-radius:14px;border:3px solid var(--line);background:var(--panel);display:grid;place-items:center;gap:2px;font-weight:700;padding:8px}
 .vp button span{font-size:34px;line-height:1}.vp button small{display:block;font-weight:600;font-size:12px;color:var(--muted)}.vp button.on{border-color:var(--bar);box-shadow:0 0 0 3px var(--acc)}
@@ -270,7 +270,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <h2 id="st">Settings</h2>
   <div class="welcome"><b>🎨 This board is fully yours to customize.</b>Change the colors, voice, button size, words and pictures to fit each child and the way you like it. Every child can have their own board. Changes save by themselves, and the main choices are right here. Everything else is under “More”.</div>
   <label class="langtop">🌎 Language / Idioma</label>
-  <div class="vp lp" id="lPick"><button data-l="en"><span aria-hidden="true" class="bub">Hi</span>English</button><button data-l="es"><span aria-hidden="true" class="bub">Hola</span>Español</button><button data-l="both"><span aria-hidden="true">🌎</span>Both<small>switch button on top</small></button></div>
+  <div class="vp lp" id="lPick"><button data-l="both"><span aria-hidden="true">🌎</span>Both<small>English / Español button on the main screen</small></button><button data-l="en"><span aria-hidden="true" class="bub">Hi</span>English only</button><button data-l="es"><span aria-hidden="true" class="bub">Hola</span>Solo español</button></div>
   <div id="gRow" hidden><p class="hint">Spanish words for a: / Palabras para:</p><div class="vp lp" id="gPick"><button data-g="o"><span aria-hidden="true">👦</span>Niño<small>boy: cansado</small></button><button data-g="a"><span aria-hidden="true">👧</span>Niña<small>girl: cansada</small></button></div></div>
   <label>Board colors</label>
   <div class="th" id="thPick"></div>
@@ -574,7 +574,7 @@ const ES={
 /* kid screen words */
 const UI_ES={Undo:'Borrar',Clear:'Todo',Speak:'Hablar',Settings:'Ajustes','◀ Before':'◀ Antes','More ▶':'Más ▶','◀ Back':'◀ Atrás','Tap a picture to talk':'Toca un dibujo para hablar',
  'Start again':'Otra vez','Tap a picture when it is finished.':'Toca el dibujo cuando termines.','space':'espacio','⌫ Undo':'⌫ Borrar','✕ Clear':'✕ Todo','🔊 Speak':'🔊 Hablar','Type letters, or tap a word below':'Escribe letras o toca una palabra'};
-const langNow=()=>S.set.lang==='es'?'es':S.set.lang==='both'?(S.set.langNow||'en'):'en';
+const langNow=()=>{const L=S.set.lang||'both';return L==='es'?'es':L==='both'?(S.set.langNow||'en'):'en'};
 const isES=()=>langNow()==='es';
 const gpick=s=>{s=String(s);if(!s.includes('|'))return s;const [o,a]=s.split('|');return S.set.esG==='a'?a:o};
 function esOf(s,pid){if(s==null||s==='')return'';const k=String(s);const v=(pid&&ES[pid+':'+k])||ES[k]||ES[k.toLowerCase()];return v?gpick(v):''}
@@ -601,7 +601,7 @@ const G_ES={
 "Move tab left":"Mover pestaña a la izquierda","Move tab right":"Mover pestaña a la derecha","Delete page":"Borrar página","Settings":"Ajustes","🎨 This board is fully yours to customize.":"🎨 Este tablero es totalmente tuyo para personalizar.",
 "Change the colors, voice, button size, words and pictures to fit each child and the way you like it. Every child can have their own board. Changes save by themselves, and the main choices are right here. Everything else is under “More”.":"Cambia los colores, la voz, el tamaño de los botones, las palabras y los dibujos para cada niño y a tu gusto. Cada niño puede tener su propio tablero. Los cambios se guardan solos. Lo principal está aquí y lo demás está en “Más”.",
 "Board colors":"Colores del tablero","Buttons per screen":"Botones por pantalla","Voice":"Voz","Tap a voice to hear it and choose it. Each child's board keeps its own voice.":"Toca una voz para escucharla y elegirla. Cada tablero guarda su propia voz.",
-"Both":"Ambos","switch button on top":"botón para cambiar arriba","boy: cansado":"niño: cansado","girl: cansada":"niña: cansada","Whose board is this":"¿De quién es este tablero?","Rename":"Renombrar","Add another child":"Agregar otro niño","Delete":"Borrar",
+"Both":"Ambos","English / Español button on the main screen":"botón English / Español en la pantalla principal","English only":"Solo inglés","boy: cansado":"niño: cansado","girl: cansada":"niña: cansada","Whose board is this":"¿De quién es este tablero?","Rename":"Renombrar","Add another child":"Agregar otro niño","Delete":"Borrar",
 "More voice and screen settings":"Más ajustes de voz y pantalla","Exact voice (optional)":"Voz exacta (opcional)","Device default voice":"Voz del aparato","Speaking speed":"Velocidad al hablar","Voice pitch":"Tono de voz","Test voice":"Probar voz",
 "Show the sentence bar":"Mostrar la barra de frases","Show words under pictures":"Mostrar palabras debajo de los dibujos","After a choice, go back to the starter page (I want, I need…)":"Después de elegir, volver a la página de inicio (Yo quiero, Yo necesito…)",
 "Ignore a second tap on the same button for":"Ignorar un segundo toque en el mismo botón por","No wait":"Sin espera","Short wait":"Espera corta","Medium wait":"Espera media","Long wait":"Espera larga",
@@ -645,7 +645,7 @@ function grownUI(){document.querySelectorAll('.dlg,#ebar,#mbar').forEach(R=>{con
 
 /* ---------- drawing ---------- */
 function langUI(){document.querySelectorAll('.ht[data-ui]').forEach(e=>{e.textContent=ui(e.dataset.ui)});$('strip').dataset.ph=ui('Tap a picture to talk');
-  document.documentElement.lang=isES()?'es':'en';grownUI();const lb=$('langBtn');lb.hidden=S.set.lang!=='both';$('langTx').textContent=isES()?'English':'Español'}
+  document.documentElement.lang=isES()?'es':'en';grownUI();const lb=$('langBtn');lb.hidden=(S.set.lang||'both')!=='both';$('langTx').textContent=isES()?'English':'Español'}
 function render(){
   applyTheme();langUI();
   document.body.classList.toggle('editing',editing);document.body.classList.toggle('modeling',modeling&&!editing);
@@ -792,7 +792,7 @@ function openTile(id){
   const t=id?page().tiles.find(x=>x.id===id):T('','⭐','w');
   edId=id;ed={...t};
   $('tt').textContent=tr(id?'Change button':'New button');
-  $('tPic').value=ed.pic;$('tEsRow').hidden=(S.set.lang||'en')==='en';
+  $('tPic').value=ed.pic;$('tEsRow').hidden=(S.set.lang||'both')==='en';
   if(isES()){$('tLabel').value=ed.es||esOf(ed.label,S.cur)||ed.label;$('tSay').value=ed.es?(ed.esSay||''):'';$('tEs').value=ed.label;$('tEs').placeholder='';$('tEsL').textContent='In English (optional)';$('tEs').lang='en'}
   else{$('tLabel').value=ed.label;$('tSay').value=ed.say;$('tEs').value=ed.es||'';$('tEs').placeholder=esOf(ed.label,S.cur)||'';$('tEsL').textContent='En español (opcional: déjalo vacío para usar nuestra traducción)';$('tEs').lang='es'}$('tOff').checked=!!ed.off;$('tStar').checked=!!ed.star;
   $('tLink').innerHTML='<option value="">No, stay here</option>'+S.pages.filter(p=>p.id!==S.cur).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
@@ -973,9 +973,9 @@ const setv=()=>{const s=S.set,g=GRIDS[+$('sGrid').value]||[4,3];s.cols=g[0];s.ro
   s.strip=$('sStrip').checked;s.labels=$('sLabels').checked;s.back=$('sBack').checked;s.delay=+$('sDelay').value;s.scan=+$('sScan').value;save();render();drawPresets()};
 ['sGrid','sVoice','sRate','sPitch','sStrip','sLabels','sBack','sDelay','sScan'].forEach(i=>$(i).addEventListener('change',setv));
 $('sTest').onclick=()=>speak(isES()?'¡Hola! Esta es mi voz.':'Hello! This is my voice.');
-function drawLang(){const s=S.set;document.querySelectorAll('#lPick [data-l]').forEach(b=>b.classList.toggle('on',(s.lang||'en')===b.dataset.l));
-  document.querySelectorAll('#gPick [data-g]').forEach(b=>b.classList.toggle('on',(s.esG||'o')===b.dataset.g));$('gRow').hidden=(s.lang||'en')==='en'}
-$('lPick').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;S.set.lang=b.dataset.l;S.set.langNow=b.dataset.l==='en'?'en':'es';sent=[];ktyped='';save();render();drawLang();
+function drawLang(){const s=S.set;document.querySelectorAll('#lPick [data-l]').forEach(b=>b.classList.toggle('on',(s.lang||'both')===b.dataset.l));
+  document.querySelectorAll('#gPick [data-g]').forEach(b=>b.classList.toggle('on',(s.esG||'o')===b.dataset.g));$('gRow').hidden=(s.lang||'both')==='en'}
+$('lPick').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;S.set.lang=b.dataset.l;S.set.langNow=b.dataset.l==='en'?'en':b.dataset.l==='es'?'es':(S.set.langNow||'en');sent=[];ktyped='';save();render();drawLang();
   speak(isES()?'¡Hola! Ahora hablo español.':'Hi! I speak English now.')});
 $('gPick').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;S.set.esG=b.dataset.g;save();render();drawLang();const was=S.set.langNow;S.set.langNow='es';speak(b.dataset.g==='a'?'Estoy cansada':'Estoy cansado');S.set.langNow=was});
 function switchKid(id){ALL.cur=id;saveKids();S=loadBoard(id);sent=[];pg=0;from=null;done.clear();render();openSettings();pull()}
