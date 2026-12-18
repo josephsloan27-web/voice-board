@@ -24,9 +24,10 @@ import hashlib,base64
 hs=["'sha256-%s'"%base64.b64encode(hashlib.sha256(m.encode()).digest()).decode() for m in re.findall(r'<script>(.*?)</script>',t,flags=re.S)]
 assert len(hs)>=2 and '<script ' not in t.replace('<script type="module"','')
 t=t.replace('__HASHES__',' '.join(hs),1)
+t=t.replace('https://josephsloan27-web.github.io/voice-board/privacy.html','privacy.html').replace('https://josephsloan27-web.github.io/voice-board/accessibility.html','accessibility.html')
 open(D+'index.html','w').write(t)
 v=int(sys.argv[1])
-files=['./','index.html','manifest.json','favicon.ico','icon.svg','icon-120.png','icon-152.png','icon-167.png','icon-180.png','icon-192.png','icon-256.png','icon-384.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png','font-400.woff2','font-700.woff2']
+files=['./','index.html','manifest.json','favicon.ico','icon.svg','icon-120.png','icon-152.png','icon-167.png','icon-180.png','icon-192.png','icon-256.png','icon-384.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png','font-400.woff2','font-700.woff2','privacy.html','accessibility.html']
 sw=open(D+'sw.js').read()
 sw=re.sub(r"^const C='[^']*',FILES=\[[^\]]*\];","const C='voiceboard-v%d',FILES=%s;"%(v,str(files).replace(' ','')),sw,count=1)
 open(D+'sw.js','w').write(sw)

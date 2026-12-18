@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0qaA/Pj/Yc/UfvEfd7uoHzn92nMrWDCSdpucL1hUv0Y=' 'sha256-4IsJ2dmVcxSyl2VGpyf5h8n/zWQygF8n5I2MqYDKbfg='; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3KF3LQpFQAF/dFKi2OC9CRG64FZ4PnKbrBCAA+0IdTE=' 'sha256-4IsJ2dmVcxSyl2VGpyf5h8n/zWQygF8n5I2MqYDKbfg='; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>My Voice Board</title>
 <meta name="claude:search" content="A picture talking board for children who communicate with pictures (AAC). Tapping a picture button speaks its word aloud and adds it to a sentence bar that can be spoken as a whole. A grown-up unlocks an edit mode to add words, photos, pages, grid size and voice settings. Similar to a speech-generating device or communication board app for tablets.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -40,7 +40,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%}html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;overflow:hidden;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:flex;flex-direction:column}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
@@ -59,7 +59,7 @@ header{background:var(--barbg,var(--bar));color:var(--barink);padding:calc(8px +
 #back,#clear{background:rgba(255,255,255,.14);color:#fff}
 #lock{width:64px;background:transparent;color:rgba(255,255,255,.85);position:relative}
 #lock .lk{font-size:11px;font-weight:700}
-#lock svg{width:26px;height:26px}
+#lock svg{width:26px;height:26px}.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 #ring{position:absolute;inset:6px;border-radius:50%;border:3px solid var(--acc);opacity:0;transform:scale(.6);transition:none}
 #lock.hold #ring{opacity:1;transform:scale(1);transition:transform 2s linear,opacity .2s}
 
@@ -171,7 +171,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <button class="hb" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg><span class="ht" data-ui="Undo">Undo</span></button>
   <button class="hb" id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="ht" data-ui="Clear">Clear</span></button>
   <button class="hb" id="say"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="ht" data-ui="Speak">Speak</span></button>
-  <button class="hb" id="lock" aria-label="Settings for grown-ups: press and hold"><span id="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lk ht" data-ui="Settings">Settings</span></button>
+  <button class="hb" id="lock"><span id="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lk ht" data-ui="Settings">Settings</span><span class="sr" data-ui=" (grown-ups: press and hold)"> (grown-ups: press and hold)</span></button>
   <button class="hb" id="langBtn" hidden title="English / Español"><span class="lg" aria-hidden="true">🌎</span><span class="ht" id="langTx">Español</span></button>
 </header>
 <nav id="tabs" aria-label="Pages"></nav>
@@ -319,6 +319,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border
   <div id="bBox" hidden><textarea id="bText" aria-label="Backup text"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" id="bLoad">Load this backup</button></div></div>
   </details>
   <p class="hint" id="sync"></p>
+  <p class="hint">🔒 This board collects nothing. Everything stays on this tablet. <a href="privacy.html" target="_blank" rel="noopener noreferrer" id="privLink">Privacy policy</a> · <a href="accessibility.html" target="_blank" rel="noopener noreferrer" id="accLink">Accessibility</a></p>
   <p class="hint">Core page words: Universal Core vocabulary, Center for Literacy and Disability Studies, UNC Chapel Hill (CC BY 4.0). Emoji pictures: Twemoji by Twitter, Inc. and contributors (CC-BY 4.0). Other drawings and layout are this app's own.</p>
   <div class="acts"><button class="btn pri" data-close>Close</button></div>
 </div></div>
@@ -633,7 +634,7 @@ const ui=s=>isES()&&UI_ES[s]?UI_ES[s]:s;
 const pname=p=>isES()?(p.esName||esOf(p.name)||p.name):p.name;
 
 /* grown-up screens in Spanish */
-const G_ES={
+const G_ES={"🔒 This board collects nothing. Everything stays on this tablet.":"🔒 Este tablero no recopila nada. Todo se queda en esta tableta.","Privacy policy":"Política de privacidad","Accessibility":"Accesibilidad",
 "✏️ Tap any button to change it":"✏️ Toca un botón para cambiarlo","📷 Add photo":"📷 Agregar foto","📄 Pages":"📄 Páginas","🧑‍🏫 Model":"🧑‍🏫 Modelar","📊 Report":"📊 Reporte","⚙️ Settings":"⚙️ Ajustes","❓ Help":"❓ Ayuda","✅ Done":"✅ Listo",
 "Teacher modeling: point and say each word. These taps are not counted in the report.":"Modelado del maestro: señala y di cada palabra. Estos toques no cuentan en el reporte.","Stop modeling":"Dejar de modelar",
 "Grown-ups only":"Solo adultos","OK":"OK","Cancel":"Cancelar","Change button":"Cambiar botón","New button":"Botón nuevo","This is how the button will look.":"Así se verá el botón.","Word on the button":"Palabra en el botón",
@@ -647,7 +648,7 @@ const G_ES={
 "Pages":"Páginas","🔍 Find a word":"🔍 Buscar una palabra","All pages":"Todas las páginas","Tap a page to go to it. Then tap any button on it to change it.":"Toca una página para ir a ella. Luego toca un botón para cambiarlo.",
 "✏️ Rename or change this page":"✏️ Renombrar o cambiar esta página","＋ Add a page":"＋ Agregar una página","Close":"Cerrar","Page":"Página","Change page":"Cambiar página","Page name":"Nombre de la página","Buttons on this page":"Botones en esta página","Same as the board setting":"Igual que el tablero",
 "Show as a schedule (steps in order, tap to mark done)":"Mostrar como horario (pasos en orden, toca para marcar hecho)","Show as a tab (turn off for pages opened from a button like “I want”)":"Mostrar como pestaña (apágalo para páginas que se abren con un botón como “Yo quiero”)",
-"Move tab left":"Mover pestaña a la izquierda","Move tab right":"Mover pestaña a la derecha","Delete page":"Borrar página","Settings":"Ajustes","🎨 This board is fully yours to customize.":"🎨 Este tablero es totalmente tuyo para personalizar.",
+"Move tab left":"Mover pestaña a la izquierda","Move tab right":"Mover pestaña a la derecha","Delete page":"Borrar página","Settings":"Ajustes","Privacy policy":"Política de privacidad","Accessibility":"Accesibilidad"," (grown-ups: press and hold)":" (adultos: mantén presionado)","🎨 This board is fully yours to customize.":"🎨 Este tablero es totalmente tuyo para personalizar.",
 "Change the colors, voice, button size, words and pictures to fit each child and the way you like it. Every child can have their own board. Changes save by themselves, and the main choices are right here. Everything else is under “More”.":"Cambia los colores, la voz, el tamaño de los botones, las palabras y los dibujos para cada niño y a tu gusto. Cada niño puede tener su propio tablero. Los cambios se guardan solos. Lo principal está aquí y lo demás está en “Más”.",
 "Board colors":"Colores del tablero","Buttons per screen":"Botones por pantalla","Voice":"Voz","Tap a voice to hear it and choose it. Each child's board keeps its own voice.":"Toca una voz para escucharla y elegirla. Cada tablero guarda su propia voz.",
 "Both":"Ambos","English / Español button on the main screen":"botón English / Español en la pantalla principal","English only":"Solo inglés","boy: cansado":"niño: cansado","girl: cansada":"niña: cansada","Whose board is this":"¿De quién es este tablero?","Rename":"Renombrar","Add another child":"Agregar otro niño","Delete":"Borrar",
@@ -830,7 +831,7 @@ $('pad').addEventListener('click',e=>{const k=e.target.closest('[data-k]')?.data
 function open(id){grownUI();$(id).classList.add('open')}
 function close(id){$(id).classList.remove('open')}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{b.closest('.dlg').classList.remove('open');stopRec()});
-let toastT;function toast(t){const x=$('toast');x.textContent=tr(t);x.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('show'),1800)}
+let toastT;function toast(t){const x=$('toast');x.textContent=tr(t);x.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('show'),Math.min(6000,1800+45*x.textContent.length))}
 let askFn=null;function ask(q,t,yes,fn){$('aq').textContent=q;$('atext').textContent=t;$('aYes').textContent=yes;askFn=fn;open('askDlg')}
 $('aYes').onclick=()=>{close('askDlg');askFn&&askFn()};
 
@@ -1005,7 +1006,7 @@ function usePreset(id){const p=PRESETS.find(x=>x.id===id);if(!p)return;const s=S
 function drawPresets(){$('vPick').innerHTML=PRESETS.map(p=>`<button data-v="${p.id}" class="${S.set.preset===p.id?'on':''}"><span aria-hidden="true">${p.pic}</span>${tr(p.name)}${p.tag?`<small>${tr(p.tag)}</small>`:''}</button>`).join('')}
 $('vPick').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)usePreset(b.dataset.v)});
 const THEMES=[{id:'purple',name:'Purple',bar:'#3b1f5c',acc:'#ffd23f'},{id:'blue',name:'Blue',bar:'#0d47a1',acc:'#ffd23f'},{id:'teal',name:'Teal',bar:'#00695c',acc:'#ffd23f'},{id:'green',name:'Green',bar:'#1b5e20',acc:'#ffeb3b'},
-  {id:'red',name:'Red',bar:'#b71c1c',acc:'#ffd23f'},{id:'orange',name:'Orange',bar:'#d84315',acc:'#fff59d'},{id:'pink',name:'Pink',bar:'#ad1457',acc:'#fff176'},{id:'rainbow',name:'Rainbow',bar:'linear-gradient(90deg,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#8e24aa)',line:'#8e24aa',acc:'#ffd23f'},{id:'black',name:'Black',bar:'#000',line:'#5a4a70',acc:'#ffd23f',bg:'#000',dark:1}];
+  {id:'red',name:'Red',bar:'#b71c1c',acc:'#ffd23f'},{id:'orange',name:'Orange',bar:'#bf360c',acc:'#fff59d'},{id:'pink',name:'Pink',bar:'#ad1457',acc:'#fff176'},{id:'rainbow',name:'Rainbow',bar:'linear-gradient(90deg,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#8e24aa)',line:'#8e24aa',acc:'#ffd23f'},{id:'black',name:'Black',bar:'#000',line:'#5a4a70',acc:'#ffd23f',bg:'#000',dark:1}];
 function applyTheme(){const t=THEMES.find(x=>x.id===S.set.theme)||THEMES[0],r=document.documentElement.style;
   r.setProperty('--bar',t.line||t.bar);r.setProperty('--barbg',t.bar);r.setProperty('--acc',t.acc);if(t.bg)r.setProperty('--bg',t.bg);else r.removeProperty('--bg');['ink','panel','line','muted'].forEach((k,i)=>t.dark?r.setProperty('--'+k,['#f3eefa','#211c29','#3d3448','#bdb4c9'][i]):r.removeProperty('--'+k));
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.line||t.bar)}
