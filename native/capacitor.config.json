@@ -1,0 +1,15 @@
+{
+  "appId": "io.github.josephsloan27.smiletalk",
+  "appName": "SmileTalk",
+  "webDir": "www",
+  "backgroundColor": "#ffffff",
+  "loggingBehavior": "none",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}
